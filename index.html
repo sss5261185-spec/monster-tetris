@@ -1,0 +1,5425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ff8db3" />
+  <title>小怪兽的方块大作战-刘晓慧</title>
+  <style>
+    :root {
+      --bg-1: #fff5f6;
+      --bg-2: #ffe5d3;
+      --bg-3: #fff8ea;
+      --panel: rgba(255, 255, 255, 0.72);
+      --panel-strong: rgba(255, 255, 255, 0.9);
+      --card-border: rgba(255, 255, 255, 0.62);
+      --text: #5d415d;
+      --muted: #8d6f89;
+      --primary: #ff7aa4;
+      --primary-2: #ff9fc2;
+      --secondary: #7ad7ff;
+      --accent: #ffd96d;
+      --success: #8ee28e;
+      --danger: #ff7f7f;
+      --shadow: rgba(200, 112, 148, 0.22);
+      --board-bg: rgba(255, 255, 255, 0.28);
+      --control-size: 64px;
+      --control-font: 28px;
+      --touch-gap: 12px;
+      --monster-main: #9cf07e;
+      --monster-accent: #7cda64;
+      --monster-eye: #32253b;
+      --glow: rgba(255, 255, 255, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.95), transparent 22%),
+        radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.6), transparent 18%),
+        radial-gradient(circle at 18% 88%, rgba(255, 255, 255, 0.45), transparent 20%),
+        linear-gradient(150deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+      color: var(--text);
+      overflow: hidden;
+      overscroll-behavior: none;
+      user-select: none;
+    }
+
+    body[data-touch-size="compact"] {
+      --control-size: 56px;
+      --control-font: 24px;
+    }
+
+    body[data-touch-size="medium"] {
+      --control-size: 64px;
+      --control-font: 28px;
+    }
+
+    body[data-touch-size="large"] {
+      --control-size: 72px;
+      --control-font: 30px;
+    }
+
+    body[data-mode="dark"] {
+      --bg-1: #10141f;
+      --bg-2: #171d2f;
+      --bg-3: #0f1724;
+      --panel: rgba(18, 24, 37, 0.78);
+      --panel-strong: rgba(20, 27, 42, 0.94);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #eef4ff;
+      --muted: #9fb0c8;
+      --primary: #ff7fb5;
+      --primary-2: #ffb4d1;
+      --secondary: #69cfff;
+      --accent: #ffd66d;
+      --success: #8de18b;
+      --danger: #ff8b8b;
+      --shadow: rgba(5, 8, 18, 0.5);
+      --board-bg: rgba(10, 17, 28, 0.9);
+      --monster-main: #7ae86d;
+      --monster-accent: #4fc85f;
+      --monster-eye: #172130;
+      --glow: rgba(255, 255, 255, 0.18);
+    }
+
+    body[data-mode="dark"] .screen-nav,
+    body[data-mode="dark"] .panel,
+    body[data-mode="dark"] .action-card.utility-card,
+    body[data-mode="dark"] .hall-stat,
+    body[data-mode="dark"] .hall-banner,
+    body[data-mode="dark"] .setting-item,
+    body[data-mode="dark"] .status-chip,
+    body[data-mode="dark"] .side-monster,
+    body[data-mode="dark"] .mini-feed,
+    body[data-mode="dark"] .score-card,
+    body[data-mode="dark"] .preview-card,
+    body[data-mode="dark"] .tip-card,
+    body[data-mode="dark"] .touch-pad,
+    body[data-mode="dark"] .modal-panel,
+    body[data-mode="dark"] .guide-point,
+    body[data-mode="dark"] .record-stat,
+    body[data-mode="dark"] .record-item,
+    body[data-mode="dark"] .empty-state,
+    body[data-mode="dark"] .touch-guide-inline,
+    body[data-mode="dark"] .segment .chip,
+    body[data-mode="dark"] .lobby-pill,
+    body[data-mode="dark"] .pill {
+      background:
+        linear-gradient(180deg, rgba(28, 38, 58, 0.92), rgba(18, 26, 40, 0.82));
+      border-color: rgba(255,255,255,0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 16px 32px rgba(5, 8, 18, 0.28);
+      color: var(--text);
+    }
+
+    body[data-mode="dark"] .nav-back-btn,
+    body[data-mode="dark"] .nav-mode-btn,
+    body[data-mode="dark"] .btn.ghost {
+      background: linear-gradient(180deg, rgba(34, 46, 70, 0.96), rgba(23, 32, 49, 0.92));
+      color: var(--text);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.06),
+        0 10px 20px rgba(5, 8, 18, 0.28);
+    }
+
+    body[data-mode="dark"] .action-card {
+      background:
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,0.08), transparent 20%),
+        linear-gradient(180deg, rgba(28, 38, 58, 0.94), rgba(18, 26, 40, 0.9));
+      color: var(--text);
+      box-shadow: 0 18px 34px rgba(5, 8, 18, 0.3);
+    }
+
+    body[data-mode="dark"] .action-card.primary-card {
+      background:
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,0.16), transparent 20%),
+        linear-gradient(145deg, #ff7cad, #ff5f98 56%, #f24988);
+    }
+
+    body[data-mode="dark"] .action-card.secondary-card {
+      background:
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,0.16), transparent 20%),
+        linear-gradient(145deg, #6edcff, #49bfff 56%, #3799ff);
+      color: #f4fbff;
+    }
+
+    body[data-mode="dark"] .action-card.utility-card .action-icon,
+    body[data-mode="dark"] .action-icon {
+      background: rgba(255,255,255,0.08);
+      color: inherit;
+    }
+
+    body[data-mode="dark"] .menu-header p,
+    body[data-mode="dark"] .section-heading p,
+    body[data-mode="dark"] .hall-banner-copy span,
+    body[data-mode="dark"] .hall-stat small,
+    body[data-mode="dark"] .score-card span,
+    body[data-mode="dark"] .score-card em,
+    body[data-mode="dark"] .mini-feed span,
+    body[data-mode="dark"] .side-copy p,
+    body[data-mode="dark"] .tip-card p,
+    body[data-mode="dark"] .setting-copy p,
+    body[data-mode="dark"] .record-stat span,
+    body[data-mode="dark"] .record-item-header,
+    body[data-mode="dark"] .tiny-note {
+      color: var(--muted);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100svh;
+      overflow: hidden;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .app-shell.has-nav .screen {
+      padding-top: 86px;
+    }
+
+    .screen-nav {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.68)),
+        rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow: 0 12px 28px rgba(131, 82, 117, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .screen-nav.show {
+      display: flex;
+    }
+
+    .nav-back-btn {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 18px;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.78));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.9),
+        0 8px 18px rgba(131, 82, 117, 0.12);
+      cursor: pointer;
+    }
+
+    .nav-title-wrap {
+      min-width: 0;
+      flex: 1;
+      position: relative;
+      padding-left: 12px;
+    }
+
+    .nav-title-wrap::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 6px;
+      height: 36px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--primary-2), var(--secondary));
+    }
+
+    .nav-title {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .nav-subtitle {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-badge {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 173, 198, 0.96), rgba(255, 122, 164, 0.96));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 18px rgba(255, 122, 164, 0.18);
+    }
+
+    .nav-mode-btn {
+      flex: none;
+      min-width: 48px;
+      height: 48px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 18px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.78));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.9),
+        0 8px 18px rgba(131, 82, 117, 0.12);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .nav-mode-btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .bg-decor,
+    .bg-decor::before,
+    .bg-decor::after {
+      position: absolute;
+      content: "";
+      inset: auto;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(0px);
+    }
+
+    .bg-decor {
+      width: 240px;
+      height: 240px;
+      top: -60px;
+      right: -40px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.05));
+      opacity: 0.85;
+      animation: drift 12s ease-in-out infinite;
+    }
+
+    .bg-decor::before {
+      width: 160px;
+      height: 160px;
+      bottom: -10px;
+      left: -260px;
+      background: radial-gradient(circle at 35% 35%, rgba(122, 215, 255, 0.45), rgba(122, 215, 255, 0));
+      animation: drift 14s ease-in-out infinite reverse;
+    }
+
+    .bg-decor::after {
+      width: 220px;
+      height: 220px;
+      left: -110px;
+      bottom: -80px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 122, 164, 0.28), rgba(255, 122, 164, 0.02));
+      animation: drift 16s ease-in-out infinite;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 12px;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow: 0 22px 60px var(--shadow);
+    }
+
+    .menu-layout {
+      width: min(980px, 100%);
+      max-width: 100%;
+      display: grid;
+      grid-template-columns: minmax(280px, 1.1fr) minmax(280px, 0.9fr);
+      gap: 18px;
+      align-items: stretch;
+      margin: auto;
+    }
+
+    .hero-card,
+    .menu-card,
+    .settings-card,
+    .records-card {
+      padding: 22px;
+      min-height: 0;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      isolation: isolate;
+    }
+
+    .hero-title {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .hero-card h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      font-size: clamp(14px, 2vw, 17px);
+      line-height: 1.7;
+      max-width: 28em;
+    }
+
+    .monster-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: clamp(220px, 26vh, 280px);
+      isolation: isolate;
+    }
+
+    .monster-shadow {
+      position: absolute;
+      width: 220px;
+      height: 58px;
+      bottom: 32px;
+      border-radius: 50%;
+      background: rgba(109, 73, 110, 0.12);
+      filter: blur(12px);
+    }
+
+    .monster-hero {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border-radius: 38% 42% 34% 40%;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.9), transparent 22%),
+        linear-gradient(160deg, var(--monster-main), var(--monster-accent));
+      box-shadow:
+        inset 0 -18px 24px rgba(85, 147, 62, 0.28),
+        0 24px 42px rgba(104, 138, 84, 0.26);
+      animation: monsterFloat 3.2s ease-in-out infinite;
+    }
+
+    .monster-hero::before,
+    .monster-hero::after {
+      content: "";
+      position: absolute;
+      top: -16px;
+      width: 48px;
+      height: 58px;
+      border-radius: 60% 40% 40% 60%;
+      background: linear-gradient(180deg, #fff8c5, #ffc06d);
+      box-shadow: inset 0 -10px 14px rgba(255, 147, 73, 0.25);
+      z-index: -1;
+    }
+
+    .monster-hero::before {
+      left: 30px;
+      transform: rotate(-24deg);
+    }
+
+    .monster-hero::after {
+      right: 38px;
+      transform: rotate(18deg);
+    }
+
+    .monster-face {
+      position: absolute;
+      inset: 0;
+    }
+
+    .monster-eye {
+      position: absolute;
+      top: 82px;
+      width: 30px;
+      height: 36px;
+      background: var(--monster-eye);
+      border-radius: 45% 45% 50% 50%;
+    }
+
+    .monster-eye::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      top: 7px;
+      right: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .monster-eye.left {
+      left: 62px;
+      transform: rotate(-10deg);
+    }
+
+    .monster-eye.right {
+      right: 62px;
+      transform: rotate(10deg);
+    }
+
+    .monster-mouth {
+      position: absolute;
+      width: 80px;
+      height: 42px;
+      left: 50%;
+      top: 130px;
+      transform: translateX(-50%);
+      border-bottom: 7px solid var(--monster-eye);
+      border-radius: 0 0 70px 70px;
+    }
+
+    .monster-cheek {
+      position: absolute;
+      width: 28px;
+      height: 18px;
+      top: 126px;
+      border-radius: 50%;
+      background: rgba(255, 120, 160, 0.35);
+    }
+
+    .monster-cheek.left {
+      left: 38px;
+    }
+
+    .monster-cheek.right {
+      right: 38px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-tag {
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -40px;
+      bottom: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.36), rgba(255,255,255,0));
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .menu-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: flex-start;
+    }
+
+    .menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .menu-header h2,
+    .section-heading h2 {
+      font-size: clamp(24px, 3vw, 30px);
+      line-height: 1.1;
+    }
+
+    .menu-header p,
+    .section-heading p {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .menu-lobby {
+      display: grid;
+      gap: 14px;
+    }
+
+    .lobby-marquee {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      gap: 10px;
+      padding: 4px 2px 0;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .lobby-track {
+      display: flex;
+      gap: 10px;
+      min-width: max-content;
+      animation: marqueeFloat 18s linear infinite;
+    }
+
+    .lobby-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.68);
+      color: var(--text);
+      box-shadow: 0 8px 16px rgba(131, 82, 117, 0.08);
+    }
+
+    .lobby-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--accent), var(--primary));
+      box-shadow: 0 0 0 4px rgba(255, 217, 109, 0.16);
+    }
+
+    .hall-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hall-stat {
+      padding: 14px;
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.76), rgba(255,255,255,0.48));
+      border: 1px solid rgba(255,255,255,0.55);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+      transform: translateY(0);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .screen-menu.active .hall-stat {
+      animation: lobbyCardIn 0.45s ease both;
+    }
+
+    .screen-menu.active .hall-stat:nth-child(2) {
+      animation-delay: 0.05s;
+    }
+
+    .screen-menu.active .hall-stat:nth-child(3) {
+      animation-delay: 0.1s;
+    }
+
+    .hall-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .hall-stat strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.05;
+    }
+
+    .hall-stat small {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .featured-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .action-card {
+      position: relative;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+      appearance: none;
+      border: none;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255,255,255,0.75), transparent 18%),
+        linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.56));
+      box-shadow: 0 16px 28px rgba(131, 82, 117, 0.12);
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .action-card::before {
+      content: "";
+      position: absolute;
+      inset: -35% auto auto -42%;
+      width: 62%;
+      height: 180%;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.24), rgba(255,255,255,0));
+      transform: rotate(14deg);
+      opacity: 0;
+      transition: transform 0.6s ease, opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .action-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -10% -38% auto;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .action-card:active {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    .action-card.tap-burst::before,
+    .action-card:hover::before,
+    .action-card:focus-visible::before {
+      opacity: 1;
+      transform: translateX(165%) rotate(14deg);
+    }
+
+    .screen-menu.active .action-card {
+      animation: lobbyCardIn 0.52s ease both;
+    }
+
+    .screen-menu.active .featured-actions .action-card {
+      animation: lobbyCardIn 0.52s ease both, lobbyCardFloat 4.8s ease-in-out 0.75s infinite;
+    }
+
+    .screen-menu.active .menu-utility-grid .action-card {
+      animation: lobbyCardIn 0.52s ease both, utilityCardFloat 5.6s ease-in-out 0.8s infinite;
+    }
+
+    .screen-menu.active .featured-actions .action-card:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .screen-menu.active .menu-utility-grid .action-card:nth-child(1) {
+      animation-delay: 0.12s;
+    }
+
+    .screen-menu.active .menu-utility-grid .action-card:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .screen-menu.active .menu-utility-grid .action-card:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    .action-card:hover,
+    .action-card:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px rgba(131, 82, 117, 0.16);
+      outline: none;
+    }
+
+    .action-card.primary-card {
+      color: #fff;
+      background:
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,0.45), transparent 20%),
+        linear-gradient(145deg, #ff99bd, #ff739e 56%, #ff6592);
+      box-shadow: 0 20px 34px rgba(255, 122, 164, 0.24);
+    }
+
+    .action-card.secondary-card {
+      color: #264455;
+      background:
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,0.62), transparent 20%),
+        linear-gradient(145deg, #b9edff, #88deff 52%, #72cefb);
+      box-shadow: 0 20px 34px rgba(122, 215, 255, 0.2);
+    }
+
+    .action-card.utility-card {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.58));
+    }
+
+    .action-card:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+      filter: grayscale(0.05);
+    }
+
+    .action-icon {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      font-size: 24px;
+      font-weight: 900;
+      background: rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    .action-card.utility-card .action-icon {
+      background: rgba(255,255,255,0.72);
+    }
+
+    .action-title {
+      display: block;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .action-subtitle {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.55;
+      opacity: 0.9;
+    }
+
+    .menu-utility-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .hall-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.56));
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    .hall-banner-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hall-banner-copy strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .hall-banner-copy span {
+      display: block;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .hall-banner-pill {
+      flex: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--primary);
+      background: rgba(255,255,255,0.76);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .menu-actions,
+    .modal-actions,
+    .inline-actions {
+      display: grid;
+      gap: 12px;
+    }
+
+    .btn {
+      position: relative;
+      appearance: none;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 12px 24px rgba(151, 108, 131, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent);
+      pointer-events: none;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(151, 108, 131, 0.18);
+      outline: none;
+    }
+
+    .btn:active,
+    .btn.pressed {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 7px 16px rgba(151, 108, 131, 0.16);
+    }
+
+    .btn.primary {
+      color: #ffffff;
+      background: linear-gradient(180deg, var(--primary-2), var(--primary));
+    }
+
+    .btn.secondary {
+      color: #ffffff;
+      background: linear-gradient(180deg, #91e6ff, var(--secondary));
+    }
+
+    .btn.success {
+      color: #234523;
+      background: linear-gradient(180deg, #c6ffbf, var(--success));
+    }
+
+    .btn.danger {
+      color: #ffffff;
+      background: linear-gradient(180deg, #ffb1b1, var(--danger));
+    }
+
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--text);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      filter: grayscale(0.1);
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn small {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.84;
+    }
+
+    .tiny-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    #btnSettingsBack,
+    #btnRecordsBack {
+      display: none;
+    }
+
+    .settings-layout,
+    .records-layout {
+      width: min(1000px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: auto;
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .settings-card,
+    .records-card {
+      overflow: hidden;
+    }
+
+    .settings-list,
+    .records-grid,
+    .record-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .setting-item {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) minmax(180px, 1fr);
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .setting-copy h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .setting-copy p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .segment {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .segment .chip {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .segment .chip.active {
+      color: #ffffff;
+      background: linear-gradient(180deg, var(--primary-2), var(--primary));
+    }
+
+    .segment .chip:active {
+      transform: scale(0.96);
+    }
+
+    .setting-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .game-screen {
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .game-layout {
+      width: min(960px, 100%);
+      height: auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(250px, 0.78fr);
+      gap: 16px;
+      align-items: stretch;
+      margin: auto;
+    }
+
+    .game-board-card,
+    .game-side-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .hud-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .game-board-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.68);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .board-shell {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.18)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .board-shell.impact-soft {
+      animation: boardImpactSoft 0.22s ease;
+    }
+
+    .board-shell.impact-hard {
+      animation: boardImpactHard 0.3s cubic-bezier(.2,.8,.2,1);
+    }
+
+    #boardCanvas {
+      display: block;
+      width: min(100%, 320px, max(180px, calc((100dvh - 280px) / 2)));
+      height: auto;
+      aspect-ratio: 10 / 20;
+      max-height: min(640px, calc(100dvh - 280px));
+      touch-action: none;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06)),
+        var(--board-bg);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+        0 10px 28px rgba(131, 82, 117, 0.12);
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 22px 20px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+
+    .floating-banner {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      margin-top: 0;
+      padding: 10px 16px;
+      border-radius: 16px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      background: linear-gradient(180deg, rgba(255, 159, 194, 0.94), rgba(255, 122, 164, 0.96));
+      box-shadow: 0 12px 22px rgba(255, 122, 164, 0.22);
+      opacity: 0;
+      transform: translate(-50%, -8px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+    }
+
+    .floating-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .combo-pop {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      padding: 10px 16px;
+      border-radius: 18px;
+      text-align: center;
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(255, 214, 109, 0.98), rgba(255, 156, 82, 0.98));
+      box-shadow: 0 14px 28px rgba(255, 156, 82, 0.28);
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 8px) scale(0.88);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .combo-pop.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .combo-pop strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .combo-pop span {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.96;
+    }
+
+    .side-monster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 85% 18%, rgba(255,255,255,0.54), transparent 22%),
+        linear-gradient(145deg, rgba(255,255,255,0.76), rgba(255,255,255,0.46));
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+    }
+
+    .mini-monster {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 38% 42% 34% 40%;
+      background: linear-gradient(160deg, var(--monster-main), var(--monster-accent));
+      flex: none;
+    }
+
+    .mini-monster::before,
+    .mini-monster::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 18px;
+      top: -6px;
+      background: linear-gradient(180deg, #fff7c2, #ffcb76);
+      border-radius: 60% 40% 50% 50%;
+    }
+
+    .mini-monster::before {
+      left: 10px;
+      transform: rotate(-22deg);
+    }
+
+    .mini-monster::after {
+      right: 12px;
+      transform: rotate(18deg);
+    }
+
+    .mini-monster .eye {
+      position: absolute;
+      width: 9px;
+      height: 12px;
+      top: 24px;
+      background: var(--monster-eye);
+      border-radius: 45%;
+    }
+
+    .mini-monster .eye.left {
+      left: 17px;
+    }
+
+    .mini-monster .eye.right {
+      right: 17px;
+    }
+
+    .mini-monster .mouth {
+      position: absolute;
+      width: 24px;
+      height: 11px;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      border-bottom: 3px solid var(--monster-eye);
+      border-radius: 0 0 16px 16px;
+    }
+
+    .side-copy h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .side-copy p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .score-card,
+    .preview-card,
+    .tip-card {
+      padding: 14px;
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.76), rgba(255,255,255,0.46));
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.66);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before,
+    .preview-card::before,
+    .tip-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-2), var(--secondary));
+      opacity: 0.85;
+    }
+
+    .score-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .score-card strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .score-card em {
+      display: block;
+      margin-top: 7px;
+      font-style: normal;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .hud-emphasis {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(255,255,255,0.62), transparent 24%),
+        linear-gradient(145deg, rgba(255, 170, 197, 0.92), rgba(255, 121, 164, 0.86));
+      color: #fff;
+      box-shadow: 0 16px 26px rgba(255, 122, 164, 0.16);
+    }
+
+    .hud-emphasis::before {
+      background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.45));
+    }
+
+    .hud-emphasis span,
+    .hud-emphasis em {
+      color: rgba(255,255,255,0.88);
+    }
+
+    .hud-emphasis strong {
+      font-size: 28px;
+    }
+
+    .preview-card h3,
+    .tip-card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    #nextCanvas {
+      display: block;
+      width: 100%;
+      max-width: 170px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .tip-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .mini-feed {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.78), rgba(255,255,255,0.48));
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.64);
+    }
+
+    .mini-feed strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .mini-feed span {
+      display: block;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .mini-feed-pill {
+      flex: none;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.8);
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .touch-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .touch-pad {
+      display: grid;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.26)),
+        rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .move-pad {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    .action-pad {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        "rotate hard"
+        "pause pause";
+    }
+
+    .touch-btn {
+      height: var(--control-size);
+      min-height: var(--control-size);
+      border-radius: 20px;
+      border: none;
+      position: relative;
+      color: #ffffff;
+      font-size: var(--control-font);
+      font-weight: 900;
+      background: linear-gradient(180deg, rgba(255, 159, 194, 0.96), rgba(255, 122, 164, 0.98));
+      box-shadow: 0 12px 22px rgba(255, 122, 164, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.18s ease;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .touch-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0));
+      pointer-events: none;
+    }
+
+    .touch-btn::after {
+      content: "";
+      position: absolute;
+      width: 140%;
+      height: 140%;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.28), rgba(255,255,255,0));
+      transform: translate(-50%, -50%) scale(0.18);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .touch-btn.secondary {
+      background: linear-gradient(180deg, rgba(145, 230, 255, 0.95), rgba(122, 215, 255, 0.98));
+      box-shadow: 0 12px 22px rgba(122, 215, 255, 0.24);
+      color: #294a5a;
+    }
+
+    .touch-btn.success {
+      background: linear-gradient(180deg, rgba(198, 255, 191, 0.98), rgba(142, 226, 142, 0.98));
+      box-shadow: 0 12px 22px rgba(142, 226, 142, 0.22);
+      color: #234523;
+    }
+
+    .touch-btn:active,
+    .touch-btn.pressed {
+      transform: translateY(2px) scale(0.97);
+      filter: saturate(1.08) brightness(1.02);
+      box-shadow:
+        inset 0 4px 10px rgba(255,255,255,0.1),
+        0 7px 14px rgba(255, 122, 164, 0.28);
+    }
+
+    .touch-btn.tap-burst::after,
+    .touch-btn.pressed::after {
+      animation: touchPulse 0.28s ease-out;
+    }
+
+    .touch-btn small {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.9;
+      letter-spacing: 0.02em;
+    }
+
+    .touch-btn[data-action="softDrop"] {
+      background: linear-gradient(180deg, rgba(110, 223, 255, 0.98), rgba(78, 193, 244, 0.98));
+      box-shadow: 0 12px 24px rgba(78, 193, 244, 0.25);
+      color: #19475e;
+    }
+
+    .touch-btn[data-action="rotate"] { grid-area: rotate; }
+    .touch-btn[data-action="hardDrop"] { grid-area: hard; }
+    .touch-btn[data-action="pause"] { grid-area: pause; }
+
+    .touch-btn.primary-action {
+      height: calc(var(--control-size) + 6px);
+      min-height: calc(var(--control-size) + 6px);
+    }
+
+    .touch-btn.pause-btn {
+      height: 54px;
+      min-height: 54px;
+      border-radius: 18px;
+      font-size: 24px;
+    }
+
+    .touch-btn.pause-btn small {
+      bottom: 6px;
+    }
+
+    .touch-btn[data-action="left"] { grid-area: left; }
+    .touch-btn[data-action="rotate"] { grid-area: rotate; }
+    .touch-btn[data-action="softDrop"] { grid-area: down; }
+    .touch-btn[data-action="right"] { grid-area: right; }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(66, 43, 60, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 30;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      padding: 22px;
+      border-radius: 26px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 26px 60px rgba(91, 57, 82, 0.22);
+    }
+
+    .modal-shell {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 120px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,0.85), transparent 30%),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,0.52), transparent 22%),
+        linear-gradient(135deg, rgba(255, 173, 198, 0.28), rgba(122, 215, 255, 0.18));
+      pointer-events: none;
+    }
+
+    .modal-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .modal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.82);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 8px 18px rgba(131, 82, 117, 0.1);
+    }
+
+    .modal-kicker::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--accent), var(--primary));
+      box-shadow: 0 0 0 4px rgba(255, 217, 109, 0.18);
+    }
+
+    .modal-mascot {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 36% 42% 34% 40%;
+      background:
+        radial-gradient(circle at 34% 24%, rgba(255,255,255,0.9), transparent 20%),
+        linear-gradient(160deg, var(--monster-main), var(--monster-accent));
+      box-shadow:
+        inset 0 -10px 14px rgba(86, 140, 70, 0.22),
+        0 16px 24px rgba(101, 144, 95, 0.2);
+      flex: none;
+    }
+
+    .modal-mascot::before,
+    .modal-mascot::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      width: 16px;
+      height: 20px;
+      border-radius: 60% 40% 50% 50%;
+      background: linear-gradient(180deg, #fff8c8, #ffc97b);
+    }
+
+    .modal-mascot::before {
+      left: 14px;
+      transform: rotate(-22deg);
+    }
+
+    .modal-mascot::after {
+      right: 14px;
+      transform: rotate(18deg);
+    }
+
+    .modal-mascot-face {
+      position: absolute;
+      inset: 0;
+    }
+
+    .modal-mascot-eye {
+      position: absolute;
+      top: 27px;
+      width: 10px;
+      height: 14px;
+      border-radius: 45%;
+      background: var(--monster-eye);
+    }
+
+    .modal-mascot-eye.left {
+      left: 19px;
+    }
+
+    .modal-mascot-eye.right {
+      right: 19px;
+    }
+
+    .modal-mascot-mouth {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      width: 24px;
+      height: 10px;
+      transform: translateX(-50%);
+      border-bottom: 3px solid var(--monster-eye);
+      border-radius: 0 0 16px 16px;
+    }
+
+    .modal-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .modal-panel {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.54);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .modal-panel p {
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .modal-card.small {
+      width: min(460px, 100%);
+    }
+
+    .modal-card h2 {
+      font-size: clamp(26px, 4vw, 34px);
+      margin-bottom: 10px;
+      line-height: 1.08;
+    }
+
+    .modal-card p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .guide-points,
+    .record-list {
+      margin-top: 14px;
+    }
+
+    .guide-point {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.54);
+      margin-bottom: 10px;
+    }
+
+    .guide-point strong {
+      flex: none;
+      min-width: 48px;
+      color: var(--primary);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .modal-actions {
+      margin-top: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .modal-actions .btn {
+      min-height: 54px;
+      border-radius: 18px;
+    }
+
+    .modal-actions.single {
+      grid-template-columns: 1fr;
+    }
+
+    .settlement-grid,
+    .records-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .record-stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .record-stat span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .record-stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .record-list {
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 6px;
+    }
+
+    .record-item,
+    .empty-state {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .record-item + .record-item {
+      margin-top: 10px;
+    }
+
+    .record-item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .record-item-body {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .record-item-body strong {
+      display: block;
+      font-size: 16px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .toast-stack {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: grid;
+      gap: 10px;
+      z-index: 40;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 18px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 159, 194, 0.95), rgba(255, 122, 164, 0.98));
+      box-shadow: 0 14px 26px rgba(255, 122, 164, 0.22);
+      animation: toastIn 0.3s ease;
+    }
+
+    .touch-guide-inline {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.54);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .touch-guide-inline.hidden {
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes monsterFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(10px, 14px, 0) scale(1.04); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes lobbyCardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes marqueeFloat {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes lobbyCardFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.01); }
+    }
+
+    @keyframes utilityCardFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.01); }
+    }
+
+    @keyframes boardImpactSoft {
+      0% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(2px) scale(0.992); }
+      60% { transform: translateY(-1px) scale(1.004); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes boardImpactHard {
+      0% { transform: translateY(0) scale(1); }
+      18% { transform: translateY(4px) scale(0.988); }
+      42% { transform: translateY(-2px) scale(1.008); }
+      70% { transform: translateY(1px) scale(0.996); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes touchPulse {
+      0% {
+        opacity: 0.45;
+        transform: translate(-50%, -50%) scale(0.18);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    @media (max-width: 920px) {
+      .menu-layout,
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .game-layout {
+        width: min(520px, 100%);
+        gap: 10px;
+        padding-bottom: 6px;
+      }
+
+      .game-board-card,
+      .game-side-card {
+        min-height: auto;
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .board-shell {
+        min-height: 0;
+        padding: 8px;
+      }
+
+      #boardCanvas {
+        width: min(100%, 300px, max(150px, calc((100dvh - 250px) / 2)));
+        max-height: calc(100dvh - 250px);
+      }
+
+      .board-overlay {
+        inset: 18px 16px 16px;
+      }
+
+      .game-topbar {
+        gap: 8px;
+      }
+
+      .status-chip {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+
+      .hud-stack {
+        gap: 8px;
+      }
+
+      .side-monster,
+      .mini-feed,
+      .preview-card,
+      .tip-card,
+      .score-card {
+        padding: 11px;
+        border-radius: 18px;
+      }
+
+      .mini-monster {
+        width: 52px;
+        height: 52px;
+      }
+
+      .mini-monster .eye {
+        width: 8px;
+        height: 10px;
+        top: 19px;
+      }
+
+      .mini-monster .eye.left {
+        left: 14px;
+      }
+
+      .mini-monster .eye.right {
+        right: 14px;
+      }
+
+      .mini-monster .mouth {
+        width: 20px;
+        bottom: 11px;
+      }
+
+      .side-copy h3,
+      .preview-card h3,
+      .tip-card h3 {
+        font-size: 14px;
+      }
+
+      .side-copy p,
+      .tip-card p {
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .mini-feed strong,
+      .mini-feed span,
+      .score-card span,
+      .score-card em {
+        font-size: 11px;
+      }
+
+      .score-card strong {
+        font-size: 20px;
+      }
+
+      #nextCanvas {
+        max-width: 120px;
+      }
+
+      .touch-controls {
+        grid-template-columns: 1fr 1fr;
+        align-items: end;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .screen {
+        padding: 10px 6px;
+      }
+
+      .menu-layout,
+      .settings-layout,
+      .records-layout,
+      .game-layout {
+        width: min(420px, 100%);
+      }
+
+      .app-shell.has-nav .screen {
+        padding-top: 78px;
+      }
+
+      .screen-nav {
+        top: max(8px, env(safe-area-inset-top));
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        padding: 8px 10px;
+        border-radius: 20px;
+        gap: 8px;
+      }
+
+      .nav-back-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        font-size: 24px;
+      }
+
+      .nav-title {
+        font-size: 16px;
+      }
+
+      .nav-subtitle {
+        font-size: 11px;
+      }
+
+      .nav-badge {
+        min-width: 52px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .nav-mode-btn {
+        min-width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        padding: 0 12px;
+      }
+
+      .hero-card,
+      .menu-card,
+      .settings-card,
+      .records-card,
+      .game-board-card,
+      .game-side-card,
+      .modal-card {
+        border-radius: 22px;
+      }
+
+      .hero-card,
+      .menu-card,
+      .settings-card,
+      .records-card {
+        padding: 18px;
+      }
+
+      .hero-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 112px;
+        grid-template-areas:
+          "title monster"
+          "tags tags";
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hero-title {
+        grid-area: title;
+      }
+
+      .monster-stage {
+        grid-area: monster;
+        min-height: 118px;
+      }
+
+      .hero-tags {
+        grid-area: tags;
+        gap: 8px;
+      }
+
+      .hero-subtitle {
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .hero-tag {
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+
+      .menu-card,
+      .settings-card,
+      .records-card {
+        padding: 16px;
+      }
+
+      .menu-header,
+      .section-heading {
+        align-items: flex-start;
+      }
+
+      .menu-lobby {
+        gap: 10px;
+      }
+
+      .monster-hero {
+        width: 112px;
+        height: 112px;
+      }
+
+      .monster-eye {
+        top: 42px;
+        width: 16px;
+        height: 20px;
+      }
+
+      .monster-eye.left {
+        left: 31px;
+      }
+
+      .monster-eye.right {
+        right: 31px;
+      }
+
+      .monster-mouth {
+        width: 40px;
+        height: 22px;
+        top: 68px;
+        border-bottom-width: 4px;
+      }
+
+      .monster-cheek {
+        width: 16px;
+        height: 10px;
+        top: 64px;
+      }
+
+      .monster-cheek.left {
+        left: 22px;
+      }
+
+      .monster-cheek.right {
+        right: 22px;
+      }
+
+      .score-grid,
+      .settlement-grid,
+      .records-grid,
+      .record-item-body,
+      .modal-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hall-strip,
+      .menu-utility-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .featured-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hall-stat {
+        padding: 12px 10px;
+        border-radius: 18px;
+      }
+
+      .hall-stat strong {
+        font-size: 16px;
+      }
+
+      .hall-stat small {
+        font-size: 10px;
+      }
+
+      .action-card {
+        min-height: 112px;
+        padding: 15px;
+        border-radius: 22px;
+      }
+
+      .action-card.utility-card {
+        min-height: 96px;
+      }
+
+      .action-title {
+        font-size: 17px;
+      }
+
+      .action-subtitle {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .action-icon {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 12px;
+        border-radius: 14px;
+        font-size: 21px;
+      }
+
+      .setting-item {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        border-radius: 18px;
+      }
+
+      .segment {
+        justify-content: flex-start;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .segment .chip {
+        padding: 12px 8px;
+        text-align: center;
+        border-radius: 14px;
+      }
+
+      .game-board-card,
+      .game-side-card {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .game-side-card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        padding: 0;
+      }
+
+      .game-layout {
+        width: min(440px, 100%);
+        gap: 8px;
+      }
+
+      .game-topbar .btn {
+        padding: 10px 14px;
+        border-radius: 15px;
+        font-size: 14px;
+      }
+
+      .board-shell {
+        padding: 7px;
+      }
+
+      #boardCanvas {
+        width: min(100%, 276px, max(138px, calc((100dvh - 214px) / 2)));
+        max-height: calc(100dvh - 214px);
+      }
+
+      .board-overlay {
+        inset: 15px 13px 13px;
+      }
+
+      .hud-stack {
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          "monster preview"
+          "feed preview"
+          "scores scores";
+      }
+
+      .side-monster {
+        grid-area: monster;
+      }
+
+      .mini-feed {
+        grid-area: feed;
+      }
+
+      .preview-card {
+        grid-area: preview;
+      }
+
+      .score-grid {
+        grid-area: scores;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .side-monster,
+      .mini-feed,
+      .preview-card,
+      .score-card {
+        padding: 10px;
+      }
+
+      .mini-feed {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .mini-feed strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .mini-feed-pill {
+        align-self: flex-start;
+      }
+
+      .tip-card {
+        display: none;
+      }
+
+      #nextCanvas {
+        max-width: 92px;
+      }
+
+      .touch-controls {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 8px;
+        padding-top: 6px;
+        margin-top: 6px;
+        background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.3) 28%, rgba(255,255,255,0.55));
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .touch-pad {
+        padding: 8px;
+        gap: 8px;
+        border-radius: 22px;
+      }
+
+      .move-pad {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .action-pad {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .touch-pad {
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.34)),
+          rgba(255,255,255,0.14);
+      }
+
+      .touch-btn {
+        min-height: 60px;
+        height: 60px;
+        border-radius: 20px;
+      }
+
+      .btn {
+        min-height: 50px;
+        border-radius: 18px;
+        font-size: 15px;
+      }
+
+      .modal-card,
+      .record-stat,
+      .record-item,
+      .empty-state {
+        border-radius: 22px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+
+      .score-grid,
+      .settlement-grid,
+      .records-grid,
+      .record-item-body,
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .record-item-header {
+        flex-direction: column;
+      }
+
+      .hall-strip,
+      .menu-utility-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .featured-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hall-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .action-card {
+        min-height: 106px;
+        padding: 14px;
+        border-radius: 22px;
+      }
+
+      .action-icon {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 10px;
+        font-size: 19px;
+      }
+
+      .action-title {
+        font-size: 16px;
+      }
+
+      .action-subtitle {
+        font-size: 11px;
+      }
+
+      .hall-banner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .touch-controls {
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 8px;
+      }
+
+      .game-layout {
+        width: min(390px, 100%);
+      }
+
+      .game-board-card,
+      .game-side-card {
+        padding: 10px;
+        gap: 9px;
+      }
+
+      .board-shell {
+        padding: 6px;
+      }
+
+      #boardCanvas {
+        width: min(100%, 250px, max(132px, calc((100dvh - 188px) / 2)));
+        max-height: calc(100dvh - 188px);
+      }
+
+      .board-overlay {
+        inset: 12px 10px 10px;
+      }
+
+      .touch-btn {
+        border-radius: 18px;
+        font-size: 24px;
+      }
+
+      .status-chip {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+
+      .score-card strong {
+        font-size: 22px;
+      }
+
+      .score-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .side-monster {
+        padding: 9px;
+      }
+
+      .preview-card,
+      .tip-card,
+      .score-card {
+        padding: 10px;
+      }
+
+      .side-copy h3 {
+        font-size: 13px;
+      }
+
+      .side-copy p,
+      .mini-feed span,
+      .score-card em {
+        font-size: 11px;
+      }
+
+      .menu-card,
+      .settings-card,
+      .records-card,
+      .hero-card {
+        padding: 14px;
+      }
+
+      .hero-card {
+        grid-template-columns: minmax(0, 1fr) 92px;
+      }
+
+      .hero-kicker {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+
+      .hero-card h1 {
+        font-size: 28px;
+      }
+
+      .hero-subtitle {
+        font-size: 12px;
+      }
+
+      .hero-tags {
+        gap: 6px;
+      }
+
+      .hero-tag {
+        padding: 7px 8px;
+        font-size: 10px;
+      }
+
+      .score-card strong {
+        font-size: 18px;
+      }
+
+      .mini-feed {
+        padding: 9px 10px;
+      }
+
+      #nextCanvas {
+        max-width: 82px;
+      }
+
+      .preview-card h3 {
+        margin-bottom: 6px;
+      }
+
+      .touch-btn.primary-action {
+        height: calc(var(--control-size) + 2px);
+        min-height: calc(var(--control-size) + 2px);
+      }
+
+      .touch-btn.pause-btn {
+        height: 50px;
+        min-height: 50px;
+      }
+
+      .modal-card {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .modal-top {
+        align-items: flex-start;
+      }
+
+      .modal-mascot {
+        width: 62px;
+        height: 62px;
+      }
+
+      .modal-mascot-eye {
+        top: 23px;
+      }
+
+      .modal-mascot-eye.left {
+        left: 16px;
+      }
+
+      .modal-mascot-eye.right {
+        right: 16px;
+      }
+
+      .modal-mascot-mouth {
+        bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body data-touch-size="medium">
+  <div class="app-shell">
+    <div class="bg-decor"></div>
+
+    <div class="toast-stack" id="toastStack"></div>
+    <div class="screen-nav" id="screenNav">
+      <button class="nav-back-btn" id="btnGlobalBack" aria-label="返回">‹</button>
+      <div class="nav-title-wrap">
+        <div class="nav-title" id="navTitle">返回</div>
+        <div class="nav-subtitle" id="navSubtitle">回到上一层</div>
+      </div>
+      <button class="nav-mode-btn" id="btnModeToggleNav" aria-label="切换深色模式">🌙</button>
+      <div class="nav-badge" id="navBadge">菜单</div>
+    </div>
+
+    <section class="screen active" id="screen-menu">
+      <div class="menu-layout">
+        <article class="panel hero-card">
+          <div class="hero-title">
+            <div class="hero-kicker">怪兽出没 · 糖果麻将主题</div>
+            <h1>小怪兽的方块大作战</h1>
+            <p class="hero-subtitle">
+              把可爱麻将块堆成整行，让小怪兽一起开心消消消。每一块都会蹦出随机词语，
+              手机和电脑都能直接开玩，进度与战绩都保存在本地。
+            </p>
+          </div>
+          <div class="lobby-marquee" aria-hidden="true">
+            <div class="lobby-track">
+              <span class="lobby-pill">怪兽大厅已开门</span>
+              <span class="lobby-pill">糖果麻将主题在线</span>
+              <span class="lobby-pill">支持手机按键与手势</span>
+              <span class="lobby-pill">本地进度实时保存</span>
+              <span class="lobby-pill">怪兽大厅已开门</span>
+              <span class="lobby-pill">糖果麻将主题在线</span>
+              <span class="lobby-pill">支持手机按键与手势</span>
+              <span class="lobby-pill">本地进度实时保存</span>
+            </div>
+          </div>
+          <div class="monster-stage">
+            <div class="monster-shadow"></div>
+            <div class="monster-hero">
+              <div class="monster-face">
+                <span class="monster-eye left"></span>
+                <span class="monster-eye right"></span>
+                <span class="monster-cheek left"></span>
+                <span class="monster-cheek right"></span>
+                <span class="monster-mouth"></span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-tags">
+            <span class="hero-tag">手机竖屏优先</span>
+            <span class="hero-tag">随机麻将词语</span>
+            <span class="hero-tag">本地继续游戏</span>
+            <span class="hero-tag">怪兽电子音</span>
+          </div>
+        </article>
+
+        <article class="panel menu-card">
+          <div class="menu-header">
+            <div>
+              <h2>怪兽大厅</h2>
+              <p>挑一个入口，小怪兽马上陪你开一局。</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="nav-mode-btn" id="btnModeToggleMenu" aria-label="切换深色模式">🌙</button>
+              <div class="pill" id="menuThemeName">糖果麻将</div>
+            </div>
+          </div>
+          <div class="menu-lobby">
+            <div class="hall-strip">
+              <div class="hall-stat">
+                <span>历史最高分</span>
+                <strong id="menuHighScore">0</strong>
+                <small>怪兽冲分纪录</small>
+              </div>
+              <div class="hall-stat">
+                <span>累计游戏</span>
+                <strong id="menuTotalGames">0</strong>
+                <small>最近继续冲一把</small>
+              </div>
+              <div class="hall-stat">
+                <span>最近游玩</span>
+                <strong id="menuLastPlayed">还没有</strong>
+                <small id="menuSaveState">暂无存档</small>
+              </div>
+            </div>
+
+            <div class="featured-actions">
+              <button class="action-card primary-card" id="btnStart">
+                <span class="action-icon">▶</span>
+                <span class="action-title">开始游戏</span>
+                <span class="action-subtitle">全新开局，直接进入小怪兽的方块战场。</span>
+              </button>
+              <button class="action-card secondary-card" id="btnContinue">
+                <span class="action-icon">↺</span>
+                <span class="action-title">继续游戏</span>
+                <span class="action-subtitle" id="continueHint">正在检查本地进度…</span>
+              </button>
+            </div>
+
+            <div class="menu-utility-grid">
+              <button class="action-card utility-card" id="btnSettings">
+                <span class="action-icon">⚙</span>
+                <span class="action-title">设置</span>
+                <span class="action-subtitle">主题、音效、难度与触控调节。</span>
+              </button>
+              <button class="action-card utility-card" id="btnRecords">
+                <span class="action-icon">▦</span>
+                <span class="action-title">游戏记录</span>
+                <span class="action-subtitle">看最高分、最近 10 局和总统计。</span>
+              </button>
+              <button class="action-card utility-card" id="btnExit">
+                <span class="action-icon">⤴</span>
+                <span class="action-title">退出</span>
+                <span class="action-subtitle">返回轻提示，存档仍会保存在本地。</span>
+              </button>
+            </div>
+
+            <div class="hall-banner">
+              <div class="hall-banner-copy">
+                <strong>今日怪兽状态</strong>
+                <span>键盘支持完整操作，手机支持按键和棋盘手势。微信浏览器也能直接打开继续玩。</span>
+              </div>
+              <div class="hall-banner-pill" id="menuDifficultyPill">普通</div>
+            </div>
+          </div>
+          <p class="tiny-note">
+            键盘支持：← → 移动，↓ 加速，↑/空格 旋转，Enter/Shift 快速下落，P/Esc 暂停。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-settings">
+      <div class="settings-layout">
+        <article class="panel settings-card">
+          <div class="section-heading">
+            <div>
+              <h2>设置</h2>
+              <p>把小怪兽的手感和外观调到你最舒服的状态。</p>
+            </div>
+            <div class="inline-actions">
+              <button class="btn ghost" id="btnSettingsBack">返回主菜单</button>
+            </div>
+          </div>
+          <div class="settings-list" id="settingsList"></div>
+          <div class="setting-actions">
+            <button class="btn secondary" id="btnOpenGuide">再次查看新手引导</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-records">
+      <div class="records-layout">
+        <article class="panel records-card">
+          <div class="section-heading">
+            <div>
+              <h2>游戏记录</h2>
+              <p>看看小怪兽这段时间一共消了多少行。</p>
+            </div>
+            <div class="setting-actions">
+              <button class="btn danger" id="btnClearRecords">清空记录</button>
+              <button class="btn ghost" id="btnRecordsBack">返回主菜单</button>
+            </div>
+          </div>
+          <div class="records-grid" id="recordsGrid"></div>
+          <div class="record-list" id="recordList"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen game-screen" id="screen-game">
+      <div class="game-layout">
+        <article class="panel game-board-card">
+          <div class="game-topbar">
+            <div class="status-chip-row">
+              <div class="status-chip">模式 <strong id="difficultyLabel">普通</strong></div>
+              <div class="status-chip">主题 <strong id="themeLabel">糖果麻将</strong></div>
+            </div>
+            <button class="btn ghost" id="btnPauseTop">暂停</button>
+          </div>
+          <div class="board-shell">
+            <canvas id="boardCanvas" width="360" height="720"></canvas>
+            <div class="board-overlay">
+              <div class="floating-banner" id="floatingBanner"></div>
+              <div class="combo-pop" id="comboPop"></div>
+            </div>
+          </div>
+          <div class="touch-guide-inline hidden" id="touchGuideInline">
+            点底部按钮就能移动、旋转、快速下落。第一次玩时，建议先点一次暂停看看菜单。
+          </div>
+        </article>
+
+        <aside class="panel game-side-card">
+          <div class="hud-stack">
+            <div class="side-monster">
+              <div class="mini-monster">
+                <span class="eye left"></span>
+                <span class="eye right"></span>
+                <span class="mouth"></span>
+              </div>
+              <div class="side-copy">
+                <h3 id="monsterStatusTitle">小怪兽待命中</h3>
+                <p id="monsterStatusText">整行消除越多，小怪兽就越兴奋。</p>
+              </div>
+            </div>
+
+            <div class="mini-feed">
+              <div>
+                <strong>怪兽战况播报</strong>
+                <span id="hudFeedText">保持节奏，先把底部铺稳，再找机会速降吃分。</span>
+              </div>
+              <div class="mini-feed-pill" id="hudFeedBadge">稳住</div>
+            </div>
+
+            <div class="score-grid">
+              <div class="score-card hud-emphasis">
+                <span>当前分数</span>
+                <strong id="scoreValue">0</strong>
+                <em>分数会随着消行、软降和速降持续上涨</em>
+              </div>
+              <div class="score-card">
+                <span>当前等级</span>
+                <strong id="levelValue">1</strong>
+                <em>每累计 10 行自动升一级</em>
+              </div>
+              <div class="score-card">
+                <span>消除行数</span>
+                <strong id="linesValue">0</strong>
+                <em>整行越多，怪兽越兴奋</em>
+              </div>
+              <div class="score-card">
+                <span>存活时长</span>
+                <strong id="timeValue">00:00</strong>
+                <em>稳扎稳打，也能慢慢破纪录</em>
+              </div>
+            </div>
+
+            <div class="preview-card">
+              <h3>下一个方块</h3>
+              <canvas id="nextCanvas" width="180" height="180"></canvas>
+            </div>
+
+            <div class="tip-card">
+              <h3>操作提示</h3>
+              <p>左右滑动可移动，上滑旋转，下滑直接速降。键盘依旧支持 ← → ↓ ↑、Enter/Shift 和 P/Esc。</p>
+            </div>
+          </div>
+
+          <div class="touch-controls" id="touchControls">
+            <div class="touch-pad move-pad">
+              <button class="touch-btn secondary" data-action="left">◀<small>左移</small></button>
+              <button class="touch-btn secondary primary-action" data-action="softDrop">▼<small>下移</small></button>
+              <button class="touch-btn secondary" data-action="right">▶<small>右移</small></button>
+            </div>
+            <div class="touch-pad action-pad">
+              <button class="touch-btn" data-action="rotate">⟳<small>旋转</small></button>
+              <button class="touch-btn success primary-action" data-action="hardDrop">⤓<small>速降</small></button>
+              <button class="touch-btn pause-btn" data-action="pause">Ⅱ<small>暂停</small></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="overlay" id="overlay">
+      <div class="modal-card hidden" id="guideModal">
+        <h2>欢迎来到小怪兽的新手引导</h2>
+        <p>一分钟就能看懂怎么玩，手机上也能轻松上手。</p>
+        <div class="guide-points">
+          <div class="guide-point"><strong>目标</strong><div>把麻将块排满整行就会消除并得分，连消越多越爽。</div></div>
+          <div class="guide-point"><strong>移动</strong><div>电脑按 ← →，手机点底部“左移 / 右移”。</div></div>
+          <div class="guide-point"><strong>旋转</strong><div>电脑按 ↑ 或空格，手机点“旋转”。</div></div>
+          <div class="guide-point"><strong>下落</strong><div>电脑按 ↓ 加速，按 Enter 或 Shift 直接落到底；手机点“下移 / 快速下落”。</div></div>
+          <div class="guide-point"><strong>暂停</strong><div>电脑按 P 或 Esc，手机点“暂停”。存档和记录会保存在本地浏览器。</div></div>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="guideNoMore" />
+          <span>下次不再提示</span>
+        </label>
+        <div class="modal-actions">
+          <button class="btn ghost" id="btnGuideLater">我知道了</button>
+          <button class="btn primary" id="btnGuideStart">开始冒险</button>
+        </div>
+      </div>
+
+      <div class="modal-card modal-shell small hidden" id="pauseModal">
+        <div class="modal-top">
+          <div class="modal-copy">
+            <div class="modal-kicker">暂停中</div>
+          </div>
+          <div class="modal-mascot" aria-hidden="true">
+            <div class="modal-mascot-face">
+              <span class="modal-mascot-eye left"></span>
+              <span class="modal-mascot-eye right"></span>
+              <span class="modal-mascot-mouth"></span>
+            </div>
+          </div>
+        </div>
+        <h2>小怪兽先歇一会</h2>
+        <div class="modal-panel">
+          <p>当前进度已经保存在本地，稍后还能继续。想切回主菜单，也会先给你确认，不会误退。</p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="btnResume">继续游戏</button>
+          <button class="btn secondary" id="btnRestartFromPause">重新开始</button>
+          <button class="btn ghost" id="btnBackToMenu">返回主菜单</button>
+        </div>
+      </div>
+
+      <div class="modal-card modal-shell hidden" id="gameOverModal">
+        <div class="modal-top">
+          <div class="modal-copy">
+            <div class="modal-kicker">对局结算</div>
+          </div>
+          <div class="modal-mascot" aria-hidden="true">
+            <div class="modal-mascot-face">
+              <span class="modal-mascot-eye left"></span>
+              <span class="modal-mascot-eye right"></span>
+              <span class="modal-mascot-mouth"></span>
+            </div>
+          </div>
+        </div>
+        <h2>本局结算</h2>
+        <div class="modal-panel">
+          <p id="gameOverText">小怪兽这局玩得很卖力。</p>
+        </div>
+        <div class="settlement-grid">
+          <div class="record-stat"><span>本局得分</span><strong id="endScore">0</strong></div>
+          <div class="record-stat"><span>消除行数</span><strong id="endLines">0</strong></div>
+          <div class="record-stat"><span>达到等级</span><strong id="endLevel">1</strong></div>
+          <div class="record-stat"><span>纪录状态</span><strong id="endRecordFlag">未刷新</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="btnPlayAgain">再来一局</button>
+          <button class="btn ghost" id="btnGameOverMenu">返回主菜单</button>
+        </div>
+      </div>
+
+      <div class="modal-card small hidden" id="confirmModal">
+        <h2 id="confirmTitle">确认一下</h2>
+        <p id="confirmText">你确定要继续吗？</p>
+        <div class="modal-actions" id="confirmActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEYS = {
+        settings: "monsterTetris.settings.v1",
+        stats: "monsterTetris.stats.v1",
+        save: "monsterTetris.save.v1",
+        flags: "monsterTetris.flags.v1"
+      };
+
+      const WORD_POOL = [
+        "松花江", "刘大明白", "小齐", "一整个", "就是学", "妥了宝宝", "咱就是说",
+        "孙齐岳", "刘晓慧", "欧耶", "耶耶耶", "猛吃", "园荫北里", "乐高积木", "红旗南路"
+      ];
+
+      const THEMES = {
+        candyMahjong: {
+          name: "糖果麻将",
+          vars: {
+            "--bg-1": "#fff4f7",
+            "--bg-2": "#ffe1d0",
+            "--bg-3": "#fff9e8",
+            "--panel": "rgba(255,255,255,0.72)",
+            "--panel-strong": "rgba(255,255,255,0.92)",
+            "--card-border": "rgba(255,255,255,0.62)",
+            "--text": "#5e4260",
+            "--muted": "#8d6f89",
+            "--primary": "#ff7aa4",
+            "--primary-2": "#ffacc7",
+            "--secondary": "#7ad7ff",
+            "--accent": "#ffd86d",
+            "--success": "#94e38d",
+            "--danger": "#ff8383",
+            "--shadow": "rgba(212, 133, 164, 0.22)",
+            "--board-bg": "rgba(255,255,255,0.24)",
+            "--monster-main": "#9ef082",
+            "--monster-accent": "#7fd868",
+            "--monster-eye": "#332539"
+          },
+          pieces: {
+            I: { base: "#8de7ff", edge: "#5ec7ee", text: "#2d5868" },
+            O: { base: "#ffe07c", edge: "#f0c54b", text: "#6b5521" },
+            T: { base: "#ffb3dd", edge: "#f384bf", text: "#693d57" },
+            S: { base: "#baf2aa", edge: "#8ad97d", text: "#345e2f" },
+            Z: { base: "#ffc0af", edge: "#ef9887", text: "#6e433b" },
+            J: { base: "#bbceff", edge: "#8faaf0", text: "#384f78" },
+            L: { base: "#ffd0a3", edge: "#f1a86a", text: "#744e2e" }
+          }
+        },
+        sodaMonster: {
+          name: "怪兽苏打",
+          vars: {
+            "--bg-1": "#eefcff",
+            "--bg-2": "#d7f3ff",
+            "--bg-3": "#f1fff4",
+            "--panel": "rgba(255,255,255,0.68)",
+            "--panel-strong": "rgba(255,255,255,0.9)",
+            "--card-border": "rgba(255,255,255,0.62)",
+            "--text": "#34505a",
+            "--muted": "#65828b",
+            "--primary": "#3cc7b3",
+            "--primary-2": "#75ecdb",
+            "--secondary": "#58abff",
+            "--accent": "#ffd86d",
+            "--success": "#9ce67a",
+            "--danger": "#ff8d8d",
+            "--shadow": "rgba(90, 153, 175, 0.18)",
+            "--board-bg": "rgba(255,255,255,0.18)",
+            "--monster-main": "#9ef082",
+            "--monster-accent": "#6cd87d",
+            "--monster-eye": "#233740"
+          },
+          pieces: {
+            I: { base: "#9be8ff", edge: "#56cce6", text: "#264d5a" },
+            O: { base: "#fff1a7", edge: "#f0cf5f", text: "#5d521f" },
+            T: { base: "#d6b8ff", edge: "#ae8df0", text: "#4b3e73" },
+            S: { base: "#b7f3c7", edge: "#7fd89b", text: "#2c5f42" },
+            Z: { base: "#ffbfca", edge: "#eb8ea2", text: "#6f3845" },
+            J: { base: "#b9dcff", edge: "#7baee7", text: "#324d70" },
+            L: { base: "#ffd9b3", edge: "#efad67", text: "#6f4727" }
+          }
+        }
+      };
+
+      const DEFAULT_SETTINGS = {
+        music: true,
+        sound: true,
+        animation: "high",
+        difficulty: "normal",
+        touchSize: "medium",
+        showTouchGuide: true,
+        darkMode: false,
+        theme: "candyMahjong"
+      };
+
+      const DEFAULT_FLAGS = {
+        guideSeen: false,
+        guideSkip: false,
+        touchTipSeen: false
+      };
+
+      const DEFAULT_STATS = {
+        highScore: 0,
+        totalGames: 0,
+        totalLines: 0,
+        bestLines: 0,
+        lastPlayed: "",
+        maxLevel: 0,
+        totalScore: 0,
+        totalDuration: 0,
+        longestSurvival: 0,
+        recentGames: []
+      };
+
+      const TETROMINOS = {
+        I: [
+          [1, 2, 3, 4]
+        ],
+        O: [
+          [1, 2],
+          [3, 4]
+        ],
+        T: [
+          [0, 1, 0],
+          [2, 3, 4]
+        ],
+        S: [
+          [0, 1, 2],
+          [3, 4, 0]
+        ],
+        Z: [
+          [1, 2, 0],
+          [0, 3, 4]
+        ],
+        J: [
+          [1, 0, 0],
+          [2, 3, 4]
+        ],
+        L: [
+          [0, 0, 1],
+          [2, 3, 4]
+        ]
+      };
+
+      const SCORE_TABLE = { 1: 100, 2: 300, 3: 500, 4: 800 };
+      const DIFFICULTY_LABELS = { easy: "简单", normal: "普通", hard: "困难" };
+      const DIFFICULTY_SPEEDS = { easy: 900, normal: 650, hard: 430 };
+      const ANIMATION_LEVELS = { low: 0.4, medium: 0.75, high: 1 };
+      const SETTING_DEFS = [
+        {
+          key: "music",
+          title: "背景音乐",
+          description: "轻松怪兽小调，首次点击页面后才会启动。",
+          options: [{ value: true, label: "开" }, { value: false, label: "关" }]
+        },
+        {
+          key: "sound",
+          title: "音效",
+          description: "按钮点击、落地、消行、升级、结算提示。",
+          options: [{ value: true, label: "开" }, { value: false, label: "关" }]
+        },
+        {
+          key: "animation",
+          title: "动画效果",
+          description: "调整消行动效与屏幕反馈强度。",
+          options: [
+            { value: "high", label: "高" },
+            { value: "medium", label: "中" },
+            { value: "low", label: "低" }
+          ]
+        },
+        {
+          key: "difficulty",
+          title: "难度",
+          description: "下落速度与节奏强度。",
+          options: [
+            { value: "easy", label: "简单" },
+            { value: "normal", label: "普通" },
+            { value: "hard", label: "困难" }
+          ]
+        },
+        {
+          key: "touchSize",
+          title: "操作按钮大小",
+          description: "移动端按钮可按你的手感调整大小。",
+          options: [
+            { value: "compact", label: "紧凑" },
+            { value: "medium", label: "标准" },
+            { value: "large", label: "大号" }
+          ]
+        },
+        {
+          key: "showTouchGuide",
+          title: "触控引导",
+          description: "首次进入对局时是否显示轻量提示。",
+          options: [{ value: true, label: "显示" }, { value: false, label: "隐藏" }]
+        },
+        {
+          key: "darkMode",
+          title: "深色模式",
+          description: "切换为更沉浸的深色小游戏界面。",
+          options: [{ value: true, label: "开" }, { value: false, label: "关" }]
+        },
+        {
+          key: "theme",
+          title: "主题皮肤",
+          description: "切换背景、按钮、弹窗、面板与麻将块配色。",
+          options: [
+            { value: "candyMahjong", label: "糖果麻将" },
+            { value: "sodaMonster", label: "怪兽苏打" }
+          ]
+        }
+      ];
+
+      const app = {
+        settings: loadStorage(STORAGE_KEYS.settings, DEFAULT_SETTINGS),
+        flags: loadStorage(STORAGE_KEYS.flags, DEFAULT_FLAGS),
+        stats: loadStorage(STORAGE_KEYS.stats, DEFAULT_STATS),
+        save: loadStorage(STORAGE_KEYS.save, null),
+        screen: "menu",
+        screenStack: ["menu"],
+        game: null,
+        confirmHandler: null,
+        frameReq: 0,
+        lastFrame: 0,
+        audioUnlocked: false,
+        musicTimer: null,
+        musicStep: 0,
+        bannerTimer: 0,
+        comboTimer: 0,
+        impactTimer: 0,
+        toastTimers: [],
+        holdIntervals: {},
+        gesture: null,
+        view: {
+          boardW: 360,
+          boardH: 720,
+          nextSize: 180
+        },
+        ui: {}
+      };
+
+      const AudioSystem = {
+        ctx: null,
+        master: null,
+        musicGain: null,
+        sfxGain: null,
+        init() {
+          if (this.ctx) return;
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          this.ctx = new Ctx();
+          this.master = this.ctx.createGain();
+          this.musicGain = this.ctx.createGain();
+          this.sfxGain = this.ctx.createGain();
+          this.master.gain.value = 0.94;
+          this.musicGain.gain.value = 0.11;
+          this.sfxGain.gain.value = 0.34;
+          this.musicGain.connect(this.master);
+          this.sfxGain.connect(this.master);
+          this.master.connect(this.ctx.destination);
+        },
+        unlock() {
+          this.init();
+          if (!this.ctx) return;
+          app.audioUnlocked = true;
+          this.ctx.resume().then(() => {
+            this.prime();
+            updateMusicState();
+          }).catch(() => {});
+        },
+        prime() {
+          if (!this.ctx || this._primed) return;
+          this._primed = true;
+          this.beep({ frequency: 220, duration: 0.03, type: "sine", volume: 0.0001 });
+        },
+        beep({ frequency = 440, duration = 0.12, type = "sine", volume = 0.18, target = "sfx", slide = null }) {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state !== "running") {
+            this.ctx.resume().then(() => this.beep({ frequency, duration, type, volume, target, slide })).catch(() => {});
+            return;
+          }
+          const gainTarget = target === "music" ? this.musicGain : this.sfxGain;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(frequency, now);
+          if (slide) osc.frequency.linearRampToValueAtTime(slide, now + duration);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(gainTarget);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        },
+        click() {
+          if (!app.settings.sound) return;
+          this.beep({ frequency: 640, duration: 0.09, type: "triangle", volume: 0.13, slide: 760 });
+        },
+        land() {
+          if (!app.settings.sound) return;
+          this.beep({ frequency: 240, duration: 0.14, type: "square", volume: 0.18, slide: 180 });
+        },
+        clear(lines) {
+          if (!app.settings.sound) return;
+          const notes = lines >= 4 ? [520, 660, 780] : [450, 560];
+          notes.forEach((note, index) => {
+            setTimeout(() => this.beep({ frequency: note, duration: 0.17, type: "triangle", volume: 0.15, slide: note + 35 }), index * 70);
+          });
+        },
+        level() {
+          if (!app.settings.sound) return;
+          [520, 660, 880].forEach((note, index) => {
+            setTimeout(() => this.beep({ frequency: note, duration: 0.15, type: "sine", volume: 0.15 }), index * 80);
+          });
+        },
+        combo(combo) {
+          if (!app.settings.sound) return;
+          const root = Math.min(860, 520 + combo * 45);
+          [root, root + 90].forEach((note, index) => {
+            setTimeout(() => this.beep({ frequency: note, duration: 0.13, type: "triangle", volume: 0.13, slide: note + 18 }), index * 55);
+          });
+        },
+        gameOver() {
+          if (!app.settings.sound) return;
+          [420, 320, 220].forEach((note, index) => {
+            setTimeout(() => this.beep({ frequency: note, duration: 0.22, type: "sawtooth", volume: 0.13, slide: note - 40 }), index * 100);
+          });
+        },
+        musicTick() {
+          if (!app.settings.music || !app.audioUnlocked || !this.ctx) return;
+          const seq = [392, 440, 523, 587, 523, 440, 349, 392];
+          const bass = [196, 220, 262, 294, 262, 220, 174, 196];
+          const step = app.musicStep % seq.length;
+          this.beep({ frequency: seq[step], duration: 0.28, type: "triangle", volume: 0.045, target: "music", slide: seq[step] + 10 });
+          if (step % 2 === 0) {
+            this.beep({ frequency: bass[step], duration: 0.32, type: "sine", volume: 0.028, target: "music" });
+          }
+          app.musicStep += 1;
+        }
+      };
+
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? Object.assign({}, fallback || {}, JSON.parse(raw)) : structuredCloneSafe(fallback);
+        } catch (err) {
+          return structuredCloneSafe(fallback);
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function structuredCloneSafe(value) {
+        return value == null ? value : JSON.parse(JSON.stringify(value));
+      }
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function applyMode() {
+        const isDark = !!app.settings.darkMode;
+        document.body.dataset.mode = isDark ? "dark" : "light";
+        const icon = isDark ? "☀" : "🌙";
+        const label = isDark ? "浅色" : "深色";
+        if (app.ui.btnModeToggleNav) {
+          app.ui.btnModeToggleNav.textContent = icon;
+          app.ui.btnModeToggleNav.title = "切换到" + label + "模式";
+        }
+        if (app.ui.btnModeToggleMenu) {
+          app.ui.btnModeToggleMenu.textContent = icon;
+          app.ui.btnModeToggleMenu.title = "切换到" + label + "模式";
+        }
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", isDark ? "#111827" : "#ff8db3");
+        }
+      }
+
+      function applyTheme(themeKey) {
+        const theme = THEMES[themeKey] || THEMES.candyMahjong;
+        Object.keys(theme.vars).forEach((cssVar) => {
+          document.documentElement.style.setProperty(cssVar, theme.vars[cssVar]);
+        });
+        app.ui.menuThemeName.textContent = theme.name;
+        app.ui.themeLabel.textContent = theme.name;
+      }
+
+      function applySettingsToUI() {
+        document.body.dataset.touchSize = app.settings.touchSize;
+        applyTheme(app.settings.theme);
+        applyMode();
+        app.ui.difficultyLabel.textContent = DIFFICULTY_LABELS[app.settings.difficulty];
+        if (app.ui.menuDifficultyPill) {
+          app.ui.menuDifficultyPill.textContent = DIFFICULTY_LABELS[app.settings.difficulty] || "普通";
+        }
+        renderSettings();
+      }
+
+      function updateContinueButton() {
+        const hasSave = hasValidSave();
+        app.ui.btnContinue.disabled = !hasSave;
+        app.ui.continueHint.textContent = hasSave ? "恢复上一次未结束的对局" : "暂无进度";
+        app.ui.menuSaveState.textContent = hasSave ? "有未完成存档" : "暂无存档";
+      }
+
+      function hasValidSave() {
+        const save = loadRawSave();
+        if (!save || !save.valid || !save.game) return false;
+        return Array.isArray(save.game.board) && save.game.board.length === 20;
+      }
+
+      function loadRawSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.save);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveSettings() {
+        saveStorage(STORAGE_KEYS.settings, app.settings);
+      }
+
+      function saveFlags() {
+        saveStorage(STORAGE_KEYS.flags, app.flags);
+      }
+
+      function saveStats() {
+        saveStorage(STORAGE_KEYS.stats, app.stats);
+      }
+
+      function saveGameState() {
+        if (!app.game || app.game.over || app.game.recorded) return;
+        const payload = {
+          valid: true,
+          savedAt: Date.now(),
+          status: app.game.paused ? "paused" : "running",
+          settings: structuredCloneSafe(app.settings),
+          game: {
+            cols: app.game.cols,
+            rows: app.game.rows,
+            board: app.game.board,
+            score: app.game.score,
+            level: app.game.level,
+            lines: app.game.lines,
+            combo: app.game.combo || 0,
+            difficulty: app.game.difficulty,
+            currentPiece: serializePiece(app.game.currentPiece),
+            nextPiece: serializePiece(app.game.nextPiece),
+            bag: app.game.bag.slice(),
+            elapsedBeforePause: getElapsedSeconds(),
+            startTimestamp: app.game.startTimestamp
+          }
+        };
+        saveStorage(STORAGE_KEYS.save, payload);
+        app.save = payload;
+        updateContinueButton();
+      }
+
+      function clearSaveGame() {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.save);
+        } catch (err) {
+          // ignore
+        }
+        app.save = null;
+        updateContinueButton();
+      }
+
+      function serializePiece(piece) {
+        return piece ? {
+          type: piece.type,
+          matrix: piece.matrix,
+          x: piece.x,
+          y: piece.y,
+          words: piece.words
+        } : null;
+      }
+
+      function deserializePiece(pieceData) {
+        if (!pieceData) return null;
+        return {
+          type: pieceData.type,
+          matrix: pieceData.matrix,
+          x: pieceData.x,
+          y: pieceData.y,
+          words: pieceData.words
+        };
+      }
+
+      function createEmptyBoard(rows, cols) {
+        return Array.from({ length: rows }, () => Array.from({ length: cols }, () => null));
+      }
+
+      function randomWord() {
+        return WORD_POOL[Math.floor(Math.random() * WORD_POOL.length)];
+      }
+
+      function createBag() {
+        const bag = Object.keys(TETROMINOS);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+        return bag;
+      }
+
+      function cloneMatrix(matrix) {
+        return matrix.map((row) => row.slice());
+      }
+
+      function rotateMatrix(matrix) {
+        const rows = matrix.length;
+        const cols = matrix[0].length;
+        const rotated = Array.from({ length: cols }, () => Array.from({ length: rows }, () => 0));
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            rotated[x][rows - 1 - y] = matrix[y][x];
+          }
+        }
+        return rotated;
+      }
+
+      function createPiece(type) {
+        const matrix = cloneMatrix(TETROMINOS[type]);
+        const words = {};
+        matrix.forEach((row) => {
+          row.forEach((value) => {
+            if (value) words[value] = randomWord();
+          });
+        });
+        return {
+          type,
+          matrix,
+          x: 0,
+          y: 0,
+          words
+        };
+      }
+
+      function getNextPiece(game) {
+        if (!game.bag.length) {
+          game.bag = createBag();
+        }
+        return createPiece(game.bag.shift());
+      }
+
+      function spawnPiece(game) {
+        game.currentPiece = game.nextPiece || getNextPiece(game);
+        game.nextPiece = getNextPiece(game);
+        game.currentPiece.x = Math.floor((game.cols - game.currentPiece.matrix[0].length) / 2);
+        game.currentPiece.y = 0;
+        if (collides(game.board, game.currentPiece, 0, 0, game.currentPiece.matrix)) {
+          endGame();
+        } else {
+          saveGameState();
+        }
+      }
+
+      function createNewGame() {
+        const game = {
+          cols: 10,
+          rows: 20,
+          board: createEmptyBoard(20, 10),
+          score: 0,
+          level: 1,
+          lines: 0,
+          combo: 0,
+          difficulty: app.settings.difficulty,
+          startTimestamp: Date.now(),
+          pausedStartedAt: 0,
+          pausedTotalMs: 0,
+          paused: false,
+          over: false,
+          recorded: false,
+          bag: createBag(),
+          currentPiece: null,
+          nextPiece: null,
+          dropAccumulator: 0,
+          effects: {
+            particles: [],
+            rowBursts: [],
+            levelBurst: null,
+            shake: 0
+          }
+        };
+        game.nextPiece = getNextPiece(game);
+        spawnPiece(game);
+        app.game = game;
+        clearBanner();
+        clearComboPop();
+        updateHud();
+        navigateTo("game");
+        setMonsterMood("小怪兽冲呀", "麻将块已经准备好了，争取来个漂亮四连消。");
+        renderAll();
+        maybeShowTouchGuide();
+      }
+
+      function restoreSavedGame() {
+        const save = loadRawSave();
+        if (!save || !save.valid || !save.game) return false;
+        const data = save.game;
+        if (!Array.isArray(data.board) || data.board.length !== 20) return false;
+        app.settings = Object.assign({}, app.settings, save.settings || {});
+        saveSettings();
+        applySettingsToUI();
+        app.game = {
+          cols: data.cols || 10,
+          rows: data.rows || 20,
+          board: data.board,
+          score: data.score || 0,
+          level: data.level || 1,
+          lines: data.lines || 0,
+          combo: data.combo || 0,
+          difficulty: data.difficulty || app.settings.difficulty,
+          startTimestamp: data.startTimestamp || Date.now(),
+          pausedStartedAt: 0,
+          pausedTotalMs: Math.max(0, ((Date.now() - (save.savedAt || Date.now())) * 0) || 0),
+          paused: save.status === "paused",
+          over: false,
+          recorded: false,
+          bag: Array.isArray(data.bag) ? data.bag.slice() : createBag(),
+          currentPiece: deserializePiece(data.currentPiece),
+          nextPiece: deserializePiece(data.nextPiece),
+          dropAccumulator: 0,
+          effects: {
+            particles: [],
+            rowBursts: [],
+            levelBurst: null,
+            shake: 0
+          },
+          elapsedFromSave: data.elapsedBeforePause || 0
+        };
+        app.game.startTimestamp = Date.now() - (app.game.elapsedFromSave * 1000);
+        navigateTo("game");
+        clearComboPop();
+        updateHud();
+        setMonsterMood("继续出发", "上一次的麻将阵型已经恢复好了。");
+        renderAll();
+        if (app.game.paused) {
+          pauseGame(true);
+        } else {
+          closeOverlay();
+          saveGameState();
+        }
+        maybeShowTouchGuide();
+        return true;
+      }
+
+      function getElapsedSeconds() {
+        if (!app.game) return 0;
+        const now = app.game.paused ? app.game.pausedStartedAt || Date.now() : Date.now();
+        return Math.max(0, Math.floor((now - app.game.startTimestamp - app.game.pausedTotalMs) / 1000));
+      }
+
+      function collides(board, piece, offsetX, offsetY, testMatrix) {
+        const matrix = testMatrix || piece.matrix;
+        for (let y = 0; y < matrix.length; y++) {
+          for (let x = 0; x < matrix[y].length; x++) {
+            const value = matrix[y][x];
+            if (!value) continue;
+            const newX = piece.x + x + offsetX;
+            const newY = piece.y + y + offsetY;
+            if (newX < 0 || newX >= board[0].length || newY >= board.length) {
+              return true;
+            }
+            if (newY >= 0 && board[newY][newX]) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function movePiece(dx, dy, rewardDrop) {
+        if (!isGameActive()) return false;
+        const piece = app.game.currentPiece;
+        if (!collides(app.game.board, piece, dx, dy)) {
+          piece.x += dx;
+          piece.y += dy;
+          if (dy > 0 && rewardDrop) {
+            app.game.score += 1;
+          }
+          saveGameState();
+          return true;
+        }
+        if (dy > 0) {
+          lockPiece();
+        }
+        return false;
+      }
+
+      function hardDrop() {
+        if (!isGameActive()) return;
+        app.game.lastDropWasHard = true;
+        let distance = 0;
+        while (!collides(app.game.board, app.game.currentPiece, 0, 1)) {
+          app.game.currentPiece.y += 1;
+          distance += 1;
+        }
+        app.game.score += distance * 2;
+        lockPiece();
+      }
+
+      function rotatePiece() {
+        if (!isGameActive()) return;
+        const piece = app.game.currentPiece;
+        const rotated = rotateMatrix(piece.matrix);
+        const kicks = [
+          [0, 0],
+          [-1, 0],
+          [1, 0],
+          [-2, 0],
+          [2, 0],
+          [0, -1]
+        ];
+        for (const [dx, dy] of kicks) {
+          if (!collides(app.game.board, piece, dx, dy, rotated)) {
+            piece.matrix = rotated;
+            piece.x += dx;
+            piece.y += dy;
+            saveGameState();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function lockPiece() {
+        if (!app.game || !app.game.currentPiece) return;
+        const impactMode = app.game.lastDropWasHard ? "hard" : "soft";
+        app.game.lastDropWasHard = false;
+        const piece = app.game.currentPiece;
+        const palette = getPiecePalette(piece.type);
+        piece.matrix.forEach((row, y) => {
+          row.forEach((value, x) => {
+            if (!value) return;
+            const boardY = piece.y + y;
+            const boardX = piece.x + x;
+            if (boardY >= 0) {
+              app.game.board[boardY][boardX] = {
+                type: piece.type,
+                word: piece.words[value] || randomWord(),
+                color: palette.base,
+                edge: palette.edge,
+                text: palette.text
+              };
+            }
+          });
+        });
+        AudioSystem.land();
+        triggerLandingImpact(impactMode);
+        addShake(impactMode === "hard" ? 7 : 4);
+        clearLinesAndScore();
+        if (!app.game.over) {
+          spawnPiece(app.game);
+          updateHud();
+        }
+        saveGameState();
+      }
+
+      function clearLinesAndScore() {
+        const rowsToClear = [];
+        for (let y = app.game.rows - 1; y >= 0; y--) {
+          if (app.game.board[y].every(Boolean)) {
+            rowsToClear.push(y);
+          }
+        }
+        if (!rowsToClear.length) {
+          app.game.combo = 0;
+          clearComboPop();
+          setMonsterMood("怪兽稳稳接住", "落地成功，继续把空位填满吧。");
+          return 0;
+        }
+
+        app.game.combo = (app.game.combo || 0) + 1;
+        const multiplier = SCORE_TABLE[rowsToClear.length] || (rowsToClear.length * 250);
+        app.game.score += multiplier * app.game.level;
+        app.game.lines += rowsToClear.length;
+        const prevLevel = app.game.level;
+        app.game.level = Math.floor(app.game.lines / 10) + 1;
+        createClearParticles(rowsToClear);
+        triggerRowBursts(rowsToClear);
+        AudioSystem.clear(rowsToClear.length);
+        triggerHaptic(rowsToClear.length >= 2 ? [12, 18, 12] : 14);
+
+        rowsToClear.sort((a, b) => a - b).forEach((rowIndex) => {
+          app.game.board.splice(rowIndex, 1);
+          app.game.board.unshift(Array.from({ length: app.game.cols }, () => null));
+        });
+
+        if (app.game.level > prevLevel) {
+          triggerLevelBurst(app.game.level);
+          AudioSystem.level();
+          triggerHaptic([16, 18, 18]);
+          showBanner("小怪兽升级啦！Lv." + app.game.level);
+          setMonsterMood("等级提升", "节奏更快啦，继续稳住阵脚。");
+        } else {
+          const clearCopy = rowsToClear.length >= 4 ? "四连消太秀啦" : "整行消除成功";
+          showBanner(clearCopy);
+          setMonsterMood("怪兽好开心", app.game.combo > 1 ? "连击继续，已经来到第 " + app.game.combo + " 段节奏。" : "刚刚一口气消掉 " + rowsToClear.length + " 行。");
+        }
+
+        if (app.game.combo > 1) {
+          AudioSystem.combo(app.game.combo);
+          showComboPop(app.game.combo, rowsToClear.length);
+        }
+
+        return rowsToClear.length;
+      }
+
+      function addShake(power) {
+        if (!app.game) return;
+        app.game.effects.shake = Math.max(app.game.effects.shake, power * ANIMATION_LEVELS[app.settings.animation]);
+      }
+
+      function createClearParticles(rows) {
+        if (!app.game || app.settings.animation === "low") return;
+        const particles = app.game.effects.particles;
+        rows.forEach((row) => {
+          for (let i = 0; i < 22; i++) {
+            particles.push({
+              x: Math.random() * app.game.cols,
+              y: row + 0.5,
+              vx: (Math.random() - 0.5) * 0.06,
+              vy: -0.04 - Math.random() * 0.08,
+              life: 0.8 + Math.random() * 0.5,
+              radius: 0.06 + Math.random() * 0.07,
+              color: i % 2 ? "rgba(255,255,255,0.92)" : "rgba(255,217,109,0.9)"
+            });
+          }
+        });
+        addShake(8);
+      }
+
+      function triggerRowBursts(rows) {
+        if (!app.game || app.settings.animation === "low") return;
+        const rowBursts = app.game.effects.rowBursts;
+        rows.forEach((row, index) => {
+          rowBursts.push({
+            row,
+            life: 0.42 + index * 0.03,
+            maxLife: 0.42 + index * 0.03,
+            accent: index % 2 === 0 ? "rgba(255,255,255,0.95)" : "rgba(255,217,109,0.92)"
+          });
+        });
+      }
+
+      function triggerLevelBurst(level) {
+        if (!app.game || app.settings.animation === "low") return;
+        app.game.effects.levelBurst = {
+          level,
+          life: 1.05,
+          maxLife: 1.05
+        };
+        addShake(12);
+      }
+
+      function triggerLandingImpact(mode) {
+        if (!app.ui.boardShell) return;
+        const cls = mode === "hard" ? "impact-hard" : "impact-soft";
+        app.ui.boardShell.classList.remove("impact-soft", "impact-hard");
+        void app.ui.boardShell.offsetWidth;
+        app.ui.boardShell.classList.add(cls);
+        if (app.impactTimer) clearTimeout(app.impactTimer);
+        app.impactTimer = setTimeout(() => {
+          app.ui.boardShell.classList.remove("impact-soft", "impact-hard");
+        }, mode === "hard" ? 280 : 210);
+        triggerHaptic(mode === "hard" ? 18 : 10);
+      }
+
+      function triggerHaptic(pattern) {
+        try {
+          if (!window.matchMedia("(pointer: coarse)").matches) return;
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      function getDropInterval() {
+        if (!app.game) return 700;
+        const base = DIFFICULTY_SPEEDS[app.game.difficulty] || 650;
+        return Math.max(95, base - (app.game.level - 1) * 42);
+      }
+
+      function tickGame(delta) {
+        if (!app.game) return;
+        updateParticles(delta);
+        if (app.game.paused || app.game.over || app.screen !== "game") {
+          return;
+        }
+        app.game.dropAccumulator += delta;
+        const interval = getDropInterval();
+        while (app.game.dropAccumulator >= interval) {
+          app.game.dropAccumulator -= interval;
+          if (!movePiece(0, 1)) break;
+        }
+      }
+
+      function updateParticles(delta) {
+        if (!app.game) return;
+        const sec = delta / 1000;
+        const particles = app.game.effects.particles;
+        const rowBursts = app.game.effects.rowBursts;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= sec;
+          p.x += p.vx * delta;
+          p.y += p.vy * delta;
+          p.vy += 0.00018 * delta;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = rowBursts.length - 1; i >= 0; i--) {
+          rowBursts[i].life -= sec;
+          if (rowBursts[i].life <= 0) rowBursts.splice(i, 1);
+        }
+        if (app.game.effects.levelBurst) {
+          app.game.effects.levelBurst.life -= sec;
+          if (app.game.effects.levelBurst.life <= 0) {
+            app.game.effects.levelBurst = null;
+          }
+        }
+        app.game.effects.shake *= Math.max(0.82, 1 - sec * 8);
+        if (app.game.effects.shake < 0.05) app.game.effects.shake = 0;
+      }
+
+      function pauseGame(showPauseModal) {
+        if (!app.game || app.game.over) return;
+        app.game.paused = true;
+        app.game.pausedStartedAt = Date.now();
+        saveGameState();
+        if (showPauseModal) {
+          openModal("pause");
+        }
+      }
+
+      function resumeGame() {
+        if (!app.game || app.game.over) return;
+        if (app.game.paused && app.game.pausedStartedAt) {
+          app.game.pausedTotalMs += Date.now() - app.game.pausedStartedAt;
+        }
+        app.game.paused = false;
+        app.game.pausedStartedAt = 0;
+        closeOverlay();
+        saveGameState();
+      }
+
+      function endGame(reason) {
+        if (!app.game || app.game.over) return;
+        app.game.over = true;
+        app.game.paused = false;
+        clearSaveGame();
+        const result = finalizeGameRecord(reason || "gameover");
+        AudioSystem.gameOver();
+        app.ui.endScore.textContent = formatNumber(result.score);
+        app.ui.endLines.textContent = String(result.lines);
+        app.ui.endLevel.textContent = String(result.level);
+        app.ui.endRecordFlag.textContent = result.isNewRecord ? "刷新纪录" : "继续加油";
+        app.ui.gameOverText.textContent = result.isNewRecord ? "小怪兽刷新了纪录，今天状态超神。" : "这局也很有戏，再来一把继续冲分。";
+        setMonsterMood("怪兽缓一缓", "本局已结束，看看结算再决定下一局。");
+        renderRecords();
+        openModal("gameover");
+      }
+
+      function finalizeGameRecord(reason) {
+        if (!app.game || app.game.recorded) {
+          return {
+            score: 0,
+            lines: 0,
+            level: 1,
+            isNewRecord: false
+          };
+        }
+        const score = app.game.score;
+        const lines = app.game.lines;
+        const level = app.game.level;
+        const duration = getElapsedSeconds();
+        const isNewRecord = score > app.stats.highScore;
+        app.stats.highScore = Math.max(app.stats.highScore, score);
+        app.stats.totalGames += 1;
+        app.stats.totalLines += lines;
+        app.stats.bestLines = Math.max(app.stats.bestLines, lines);
+        app.stats.maxLevel = Math.max(app.stats.maxLevel, level);
+        app.stats.totalScore += score;
+        app.stats.totalDuration += duration;
+        app.stats.longestSurvival = Math.max(app.stats.longestSurvival, duration);
+        app.stats.lastPlayed = new Date().toISOString();
+        app.stats.recentGames.unshift({
+          datetime: app.stats.lastPlayed,
+          score,
+          lines,
+          level,
+          duration,
+          reason: reason || "gameover"
+        });
+        app.stats.recentGames = app.stats.recentGames.slice(0, 10);
+        app.game.recorded = true;
+        saveStats();
+        return { score, lines, level, isNewRecord, duration };
+      }
+
+      function quitCurrentGame(mode) {
+        if (app.game && !app.game.over && !app.game.recorded) {
+          finalizeGameRecord(mode || "quit");
+        }
+        app.game = null;
+        clearSaveGame();
+        closeOverlay();
+        navigateTo("menu", { reset: true });
+        renderRecords();
+      }
+
+      function restartGame() {
+        if (app.game && !app.game.over && !app.game.recorded) {
+          finalizeGameRecord("restart");
+        }
+        clearSaveGame();
+        createNewGame();
+      }
+
+      function openModal(type) {
+        app.ui.overlay.classList.add("show");
+        app.ui.guideModal.classList.add("hidden");
+        app.ui.pauseModal.classList.add("hidden");
+        app.ui.gameOverModal.classList.add("hidden");
+        app.ui.confirmModal.classList.add("hidden");
+        if (type === "guide") app.ui.guideModal.classList.remove("hidden");
+        if (type === "pause") app.ui.pauseModal.classList.remove("hidden");
+        if (type === "gameover") app.ui.gameOverModal.classList.remove("hidden");
+        if (type === "confirm") app.ui.confirmModal.classList.remove("hidden");
+      }
+
+      function closeOverlay() {
+        app.ui.overlay.classList.remove("show");
+      }
+
+      function showConfirm({ title, text, actions }) {
+        app.ui.confirmTitle.textContent = title;
+        app.ui.confirmText.textContent = text;
+        app.ui.confirmActions.innerHTML = "";
+        actions.forEach((action) => {
+          const btn = document.createElement("button");
+          btn.className = "btn " + (action.className || "ghost");
+          btn.textContent = action.label;
+          btn.addEventListener("click", () => {
+            closeOverlay();
+            if (action.onClick) action.onClick();
+          });
+          app.ui.confirmActions.appendChild(btn);
+        });
+        openModal("confirm");
+      }
+
+      function showBanner(text) {
+        app.ui.floatingBanner.textContent = text;
+        app.ui.floatingBanner.classList.add("show");
+        if (app.bannerTimer) clearTimeout(app.bannerTimer);
+        app.bannerTimer = setTimeout(clearBanner, 1400);
+      }
+
+      function clearBanner() {
+        app.ui.floatingBanner.classList.remove("show");
+      }
+
+      function showComboPop(combo, lines) {
+        if (!app.ui.comboPop) return;
+        app.ui.comboPop.innerHTML = "<strong>" + combo + " 连击</strong><span>连续消除 " + lines + " 行</span>";
+        app.ui.comboPop.classList.add("show");
+        if (app.comboTimer) clearTimeout(app.comboTimer);
+        app.comboTimer = setTimeout(clearComboPop, 1300);
+      }
+
+      function clearComboPop() {
+        if (!app.ui.comboPop) return;
+        app.ui.comboPop.classList.remove("show");
+      }
+
+      function showToast(text) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = text;
+        app.ui.toastStack.appendChild(toast);
+        const timer = setTimeout(() => {
+          toast.remove();
+        }, 2200);
+        app.toastTimers.push(timer);
+      }
+
+      function showScreen(screenName) {
+        app.screen = screenName;
+        Object.entries({
+          menu: app.ui.screenMenu,
+          settings: app.ui.screenSettings,
+          records: app.ui.screenRecords,
+          game: app.ui.screenGame
+        }).forEach(([key, el]) => {
+          el.classList.toggle("active", key === screenName);
+        });
+        updateNavUI();
+        updateMusicState();
+      }
+
+      function navigateTo(screenName, options) {
+        const opts = Object.assign({ reset: false }, options || {});
+        if (opts.reset) {
+          app.screenStack = [screenName];
+        } else if (app.screen !== screenName) {
+          if (app.screenStack[app.screenStack.length - 1] !== screenName) {
+            app.screenStack.push(screenName);
+          }
+        }
+        showScreen(screenName);
+      }
+
+      function updateNavUI() {
+        const meta = {
+          menu: { title: "主菜单", subtitle: "选择一个入口开始游戏", show: false, badge: "菜单" },
+          settings: { title: "设置", subtitle: "调整主题、音效、难度和触控", show: true, badge: "设置" },
+          records: { title: "游戏记录", subtitle: "查看本地战绩与最近 10 局", show: true, badge: "记录" },
+          game: { title: "正在对局", subtitle: "轻点返回会先暂停游戏", show: true, badge: "对局" }
+        }[app.screen] || { title: "返回", subtitle: "回到上一层", show: true, badge: "返回" };
+        app.ui.navTitle.textContent = meta.title;
+        app.ui.navSubtitle.textContent = meta.subtitle;
+        app.ui.navBadge.textContent = meta.badge;
+        app.ui.screenNav.classList.toggle("show", meta.show);
+        app.ui.appShell.classList.toggle("has-nav", meta.show);
+      }
+
+      function goBackLayer() {
+        if (app.ui.overlay.classList.contains("show")) {
+          if (!app.ui.confirmModal.classList.contains("hidden")) {
+            closeOverlay();
+            return;
+          }
+          if (!app.ui.guideModal.classList.contains("hidden")) {
+            closeGuide(false);
+            return;
+          }
+          if (!app.ui.pauseModal.classList.contains("hidden")) {
+            resumeGame();
+            return;
+          }
+          if (!app.ui.gameOverModal.classList.contains("hidden")) {
+            app.game = null;
+            closeOverlay();
+            navigateTo("menu", { reset: true });
+            return;
+          }
+        }
+
+        if (app.screen === "game") {
+          if (app.game && !app.game.over) {
+            pauseGame(true);
+          } else {
+            navigateTo("menu", { reset: true });
+          }
+          return;
+        }
+
+        if (app.screen !== "menu") {
+          app.screenStack.pop();
+          const target = app.screenStack[app.screenStack.length - 1] || "menu";
+          showScreen(target);
+        }
+      }
+
+      function setMonsterMood(title, text) {
+        app.ui.monsterStatusTitle.textContent = title;
+        app.ui.monsterStatusText.textContent = text;
+        updateHudFeed(title, text);
+      }
+
+      function updateHudFeed(title, text) {
+        if (!app.ui.hudFeedText || !app.ui.hudFeedBadge) return;
+        app.ui.hudFeedText.textContent = text;
+        const badgeMap = {
+          "小怪兽冲呀": "开局",
+          "继续出发": "继续",
+          "怪兽稳稳接住": "稳住",
+          "怪兽好开心": "连消",
+          "等级提升": "升级",
+          "怪兽缓一缓": "结算"
+        };
+        app.ui.hudFeedBadge.textContent = badgeMap[title] || "进行中";
+      }
+
+      function toggleDarkMode() {
+        unlockAudio();
+        AudioSystem.click();
+        app.settings.darkMode = !app.settings.darkMode;
+        saveSettings();
+        applySettingsToUI();
+        renderAll();
+        showToast(app.settings.darkMode ? "已切换到深色模式" : "已切换到浅色模式");
+      }
+
+      function renderSettings() {
+        const container = app.ui.settingsList;
+        container.innerHTML = "";
+        SETTING_DEFS.forEach((setting) => {
+          const item = document.createElement("div");
+          item.className = "setting-item";
+          const copy = document.createElement("div");
+          copy.className = "setting-copy";
+          copy.innerHTML = "<h3>" + setting.title + "</h3><p>" + setting.description + "</p>";
+          const segment = document.createElement("div");
+          segment.className = "segment";
+          setting.options.forEach((option) => {
+            const chip = document.createElement("button");
+            chip.className = "chip" + (app.settings[setting.key] === option.value ? " active" : "");
+            chip.textContent = option.label;
+            chip.addEventListener("click", () => {
+              unlockAudio();
+              AudioSystem.click();
+              app.settings[setting.key] = option.value;
+              saveSettings();
+              applySettingsToUI();
+              updateMusicState();
+              if (setting.key === "difficulty") {
+                app.ui.difficultyLabel.textContent = DIFFICULTY_LABELS[app.settings.difficulty];
+              }
+              if (setting.key === "theme") {
+                renderAll();
+                showToast("主题已切换为「" + (THEMES[app.settings.theme] || THEMES.candyMahjong).name + "」");
+              }
+              if (setting.key === "showTouchGuide") {
+                app.ui.touchGuideInline.classList.toggle("hidden", !app.settings.showTouchGuide || app.flags.touchTipSeen);
+              }
+            });
+            segment.appendChild(chip);
+          });
+          item.appendChild(copy);
+          item.appendChild(segment);
+          container.appendChild(item);
+        });
+      }
+
+      function renderRecords() {
+        const grid = app.ui.recordsGrid;
+        const list = app.ui.recordList;
+        const averageScore = app.stats.totalGames ? Math.round(app.stats.totalScore / app.stats.totalGames) : 0;
+        const averageLines = app.stats.totalGames ? (app.stats.totalLines / app.stats.totalGames).toFixed(1) : "0.0";
+        grid.innerHTML = "";
+        const statsItems = [
+          ["历史最高分", formatNumber(app.stats.highScore)],
+          ["总游戏次数", formatNumber(app.stats.totalGames)],
+          ["总消除行数", formatNumber(app.stats.totalLines)],
+          ["单局最高消行", formatNumber(app.stats.bestLines)],
+          ["最近一次游玩", app.stats.lastPlayed ? formatDateTime(app.stats.lastPlayed) : "还没有"],
+          ["最高等级", formatNumber(app.stats.maxLevel)],
+          ["平均分", formatNumber(averageScore)],
+          ["平均消行", averageLines],
+          ["最长存活时间", formatDuration(app.stats.longestSurvival)]
+        ];
+        statsItems.forEach(([label, value]) => {
+          const card = document.createElement("div");
+          card.className = "record-stat";
+          card.innerHTML = "<span>" + label + "</span><strong>" + value + "</strong>";
+          grid.appendChild(card);
+        });
+
+        list.innerHTML = "";
+        if (!app.stats.recentGames.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "最近 10 局还空着，快去陪小怪兽玩一把。";
+          list.appendChild(empty);
+          renderMenuLobby();
+          return;
+        }
+
+        app.stats.recentGames.forEach((record) => {
+          const item = document.createElement("div");
+          item.className = "record-item";
+          item.innerHTML =
+            '<div class="record-item-header"><span>' + formatDateTime(record.datetime) + '</span><span>' +
+            reasonLabel(record.reason) + '</span></div>' +
+            '<div class="record-item-body">' +
+            '<div>得分<strong>' + formatNumber(record.score) + '</strong></div>' +
+            '<div>消行<strong>' + formatNumber(record.lines) + '</strong></div>' +
+            '<div>等级<strong>' + formatNumber(record.level) + '</strong></div>' +
+            '<div>存活<strong>' + formatDuration(record.duration) + '</strong></div>' +
+            '</div>';
+          list.appendChild(item);
+        });
+
+        renderMenuLobby();
+      }
+
+      function renderMenuLobby() {
+        app.ui.menuHighScore.textContent = formatNumber(app.stats.highScore);
+        app.ui.menuTotalGames.textContent = formatNumber(app.stats.totalGames);
+        app.ui.menuLastPlayed.textContent = app.stats.lastPlayed ? formatDateTime(app.stats.lastPlayed).slice(5) : "还没有";
+        app.ui.menuDifficultyPill.textContent = DIFFICULTY_LABELS[app.settings.difficulty] || "普通";
+      }
+
+      function reasonLabel(reason) {
+        const map = {
+          gameover: "正常结束",
+          quit: "返回主菜单",
+          restart: "重新开始"
+        };
+        return map[reason] || "本局记录";
+      }
+
+      function formatDateTime(iso) {
+        try {
+          const d = new Date(iso);
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, "0");
+          const dd = String(d.getDate()).padStart(2, "0");
+          const hh = String(d.getHours()).padStart(2, "0");
+          const mi = String(d.getMinutes()).padStart(2, "0");
+          return yyyy + "-" + mm + "-" + dd + " " + hh + ":" + mi;
+        } catch (err) {
+          return iso;
+        }
+      }
+
+      function formatDuration(seconds) {
+        const sec = Math.max(0, Math.floor(seconds || 0));
+        const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        const ss = String(sec % 60).padStart(2, "0");
+        return mm + ":" + ss;
+      }
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString("zh-CN");
+      }
+
+      function updateHud() {
+        if (!app.game) return;
+        app.ui.scoreValue.textContent = formatNumber(app.game.score);
+        app.ui.levelValue.textContent = String(app.game.level);
+        app.ui.linesValue.textContent = String(app.game.lines);
+        app.ui.timeValue.textContent = formatDuration(getElapsedSeconds());
+        app.ui.difficultyLabel.textContent = DIFFICULTY_LABELS[app.game.difficulty] || DIFFICULTY_LABELS.normal;
+        app.ui.themeLabel.textContent = (THEMES[app.settings.theme] || THEMES.candyMahjong).name;
+      }
+
+      function renderAll() {
+        resizeCanvases();
+        renderBoard();
+        renderNext();
+        updateHud();
+      }
+
+      function resizeCanvases() {
+        fitCanvas(app.ui.boardCanvas, app.ui.boardCanvas.clientWidth || 360, (app.ui.boardCanvas.clientWidth || 360) * 2);
+        fitCanvas(app.ui.nextCanvas, app.ui.nextCanvas.clientWidth || 180, app.ui.nextCanvas.clientWidth || 180);
+      }
+
+      function fitCanvas(canvas, cssWidth, cssHeight) {
+        const dpr = window.devicePixelRatio || 1;
+        const safeWidth = Math.max(1, Math.floor(cssWidth));
+        const safeHeight = Math.max(1, Math.floor(cssHeight));
+        if (canvas.__cssWidth === safeWidth && canvas.__cssHeight === safeHeight && canvas.__dpr === dpr) {
+          return;
+        }
+        canvas.__cssWidth = safeWidth;
+        canvas.__cssHeight = safeHeight;
+        canvas.__dpr = dpr;
+        canvas.width = Math.max(1, Math.floor(safeWidth * dpr));
+        canvas.height = Math.max(1, Math.floor(safeHeight * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+      }
+
+      function renderBoard() {
+        const canvas = app.ui.boardCanvas;
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width / (window.devicePixelRatio || 1);
+        const height = canvas.height / (window.devicePixelRatio || 1);
+        const cols = 10;
+        const rows = 20;
+        const cell = Math.min(width / cols, height / rows);
+        const actualW = cell * cols;
+        const actualH = cell * rows;
+        const offsetX = (width - actualW) / 2;
+        const offsetY = (height - actualH) / 2;
+
+        ctx.clearRect(0, 0, width, height);
+
+        let shakeX = 0;
+        let shakeY = 0;
+        if (app.game && app.game.effects.shake > 0 && app.settings.animation !== "low") {
+          shakeX = (Math.random() - 0.5) * app.game.effects.shake;
+          shakeY = (Math.random() - 0.5) * app.game.effects.shake;
+        }
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        const boardGrad = ctx.createLinearGradient(0, offsetY, 0, offsetY + actualH);
+        boardGrad.addColorStop(0, "rgba(255,255,255,0.34)");
+        boardGrad.addColorStop(1, "rgba(255,255,255,0.08)");
+        roundRect(ctx, offsetX, offsetY, actualW, actualH, cell * 0.4);
+        ctx.fillStyle = boardGrad;
+        ctx.fill();
+
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const px = offsetX + x * cell;
+            const py = offsetY + y * cell;
+            roundRect(ctx, px + 1, py + 1, cell - 2, cell - 2, cell * 0.2);
+            ctx.fillStyle = "rgba(255,255,255,0.12)";
+            ctx.fill();
+          }
+        }
+
+        if (app.game) {
+          drawGhostPiece(ctx, offsetX, offsetY, cell);
+          for (let y = 0; y < app.game.rows; y++) {
+            for (let x = 0; x < app.game.cols; x++) {
+              const item = app.game.board[y][x];
+              if (item) drawMahjongCell(ctx, offsetX + x * cell, offsetY + y * cell, cell, item, false);
+            }
+          }
+          if (app.game.currentPiece) {
+            app.game.currentPiece.matrix.forEach((row, y) => {
+              row.forEach((value, x) => {
+                if (!value) return;
+                const pieceX = app.game.currentPiece.x + x;
+                const pieceY = app.game.currentPiece.y + y;
+                if (pieceY < 0) return;
+                const palette = getPiecePalette(app.game.currentPiece.type);
+                drawMahjongCell(ctx, offsetX + pieceX * cell, offsetY + pieceY * cell, cell, {
+                  type: app.game.currentPiece.type,
+                  word: app.game.currentPiece.words[value],
+                  color: palette.base,
+                  edge: palette.edge,
+                  text: palette.text
+                }, true);
+              });
+            });
+          }
+          drawRowBursts(ctx, offsetX, offsetY, cell, actualW);
+          drawParticles(ctx, offsetX, offsetY, cell);
+          drawLevelBurst(ctx, width, height);
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("小怪兽在等你开局", offsetX + actualW / 2, offsetY + actualH / 2);
+        }
+
+        ctx.restore();
+      }
+
+      function drawParticles(ctx, offsetX, offsetY, cell) {
+        if (!app.game) return;
+        app.game.effects.particles.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(offsetX + p.x * cell, offsetY + p.y * cell, p.radius * cell * (0.5 + p.life), 0, Math.PI * 2);
+          ctx.fillStyle = p.color.replace(/[\d.]+\)$/, Math.max(0.05, Math.min(1, p.life)).toFixed(2) + ")");
+          ctx.fill();
+        });
+      }
+
+      function drawRowBursts(ctx, offsetX, offsetY, cell, actualW) {
+        if (!app.game || !app.game.effects.rowBursts.length) return;
+        app.game.effects.rowBursts.forEach((burst) => {
+          const progress = 1 - (burst.life / burst.maxLife);
+          const alpha = Math.max(0, Math.min(1, burst.life / burst.maxLife));
+          const bandY = offsetY + burst.row * cell;
+          const sweepWidth = actualW * 0.34;
+          const sweepX = offsetX - sweepWidth + (actualW + sweepWidth * 2) * progress;
+
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.55;
+          const bandGradient = ctx.createLinearGradient(offsetX, bandY, offsetX, bandY + cell);
+          bandGradient.addColorStop(0, "rgba(255,255,255,0)");
+          bandGradient.addColorStop(0.5, burst.accent);
+          bandGradient.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = bandGradient;
+          ctx.fillRect(offsetX, bandY, actualW, cell);
+
+          const sweepGradient = ctx.createLinearGradient(sweepX, bandY, sweepX + sweepWidth, bandY);
+          sweepGradient.addColorStop(0, "rgba(255,255,255,0)");
+          sweepGradient.addColorStop(0.5, "rgba(255,255,255,0.92)");
+          sweepGradient.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = sweepGradient;
+          ctx.fillRect(sweepX, bandY - cell * 0.08, sweepWidth, cell * 1.16);
+          ctx.restore();
+        });
+      }
+
+      function drawLevelBurst(ctx, width, height) {
+        if (!app.game || !app.game.effects.levelBurst) return;
+        const burst = app.game.effects.levelBurst;
+        const progress = 1 - (burst.life / burst.maxLife);
+        const alpha = Math.sin(Math.min(1, progress) * Math.PI) * 0.96;
+        const centerX = width / 2;
+        const centerY = height * 0.34;
+        const burstW = Math.min(width * 0.72, 250);
+        const burstH = Math.min(height * 0.16, 96);
+
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.28;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, burstW * (0.42 + progress * 0.3), 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 217, 109, 0.95)";
+        ctx.fill();
+
+        ctx.globalAlpha = alpha;
+        ctx.translate(centerX, centerY);
+        ctx.scale(0.9 + progress * 0.16, 0.9 + progress * 0.16);
+        roundRect(ctx, -burstW / 2, -burstH / 2, burstW, burstH, 22);
+        const panelGradient = ctx.createLinearGradient(0, -burstH / 2, 0, burstH / 2);
+        panelGradient.addColorStop(0, "rgba(255,255,255,0.96)");
+        panelGradient.addColorStop(1, "rgba(255,239,199,0.92)");
+        ctx.fillStyle = panelGradient;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255,255,255,0.88)";
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255,122,164,0.95)";
+        ctx.font = "900 14px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("LEVEL UP", 0, -12);
+
+        ctx.fillStyle = "rgba(93,65,93,0.98)";
+        ctx.font = "900 24px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("Lv." + burst.level, 0, 16);
+        ctx.restore();
+      }
+
+      function drawGhostPiece(ctx, offsetX, offsetY, cell) {
+        if (!app.game || !app.game.currentPiece) return;
+        const ghost = deserializePiece(serializePiece(app.game.currentPiece));
+        while (!collides(app.game.board, ghost, 0, 1)) {
+          ghost.y += 1;
+        }
+        ghost.matrix.forEach((row, y) => {
+          row.forEach((value, x) => {
+            if (!value) return;
+            const px = offsetX + (ghost.x + x) * cell;
+            const py = offsetY + (ghost.y + y) * cell;
+            const palette = getPiecePalette(ghost.type);
+            roundRect(ctx, px + cell * 0.12, py + cell * 0.12, cell * 0.76, cell * 0.76, cell * 0.22);
+            ctx.strokeStyle = hexToRgba(palette.edge, 0.45);
+            ctx.lineWidth = Math.max(1.2, cell * 0.05);
+            ctx.stroke();
+          });
+        });
+      }
+
+      function getPiecePalette(type) {
+        const theme = THEMES[app.settings.theme] || THEMES.candyMahjong;
+        return theme.pieces[type] || theme.pieces.I;
+      }
+
+      function drawMahjongCell(ctx, x, y, size, cell, active) {
+        const inset = size * 0.08;
+        const radius = size * 0.22;
+        const base = cell.color;
+        const edge = cell.edge;
+        const text = cell.text || "#503d5c";
+        const outerX = x + inset;
+        const outerY = y + inset;
+        const outerS = size - inset * 2;
+
+        ctx.save();
+        ctx.shadowColor = active ? "rgba(255,255,255,0.16)" : "rgba(108,78,108,0.18)";
+        ctx.shadowBlur = active ? size * 0.12 : size * 0.08;
+        ctx.shadowOffsetY = size * 0.04;
+        roundRect(ctx, outerX, outerY, outerS, outerS, radius);
+        const grad = ctx.createLinearGradient(outerX, outerY, outerX, outerY + outerS);
+        grad.addColorStop(0, lighten(base, 28));
+        grad.addColorStop(0.46, base);
+        grad.addColorStop(1, darken(edge, 8));
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+
+        roundRect(ctx, outerX, outerY, outerS, outerS, radius);
+        ctx.lineWidth = Math.max(1.2, size * 0.04);
+        ctx.strokeStyle = darken(edge, 12);
+        ctx.stroke();
+
+        roundRect(ctx, outerX + size * 0.03, outerY + size * 0.03, outerS - size * 0.06, outerS * 0.3, radius * 0.9);
+        ctx.fillStyle = "rgba(255,255,255,0.38)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(outerX + outerS * 0.2, outerY + outerS * 0.2, size * 0.04, 0, Math.PI * 2);
+        ctx.arc(outerX + outerS * 0.8, outerY + outerS * 0.2, size * 0.03, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.fill();
+
+        drawTileText(ctx, cell.word || randomWord(), outerX, outerY, outerS, text, active);
+      }
+
+      function drawTileText(ctx, word, x, y, size, color, active) {
+        const lines = splitWord(word);
+        const maxChars = Math.max(...lines.map((line) => line.length));
+        const baseSize = lines.length === 1 ? size * 0.24 : size * 0.18;
+        const fontSize = Math.max(8, Math.min(baseSize, size * (maxChars >= 4 ? 0.16 : 0.2)));
+        const centerX = x + size / 2;
+        const startY = y + size / 2 - ((lines.length - 1) * fontSize * 0.55);
+        ctx.save();
+        ctx.beginPath();
+        roundRect(ctx, x + size * 0.09, y + size * 0.09, size * 0.82, size * 0.82, size * 0.16);
+        ctx.clip();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = color;
+        ctx.font = "800 " + fontSize + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+        if (active) {
+          ctx.shadowColor = "rgba(255,255,255,0.26)";
+          ctx.shadowBlur = size * 0.06;
+        }
+        lines.forEach((line, index) => {
+          ctx.fillText(line, centerX, startY + index * fontSize * 1.1);
+        });
+        ctx.restore();
+      }
+
+      function splitWord(word) {
+        const chars = Array.from(String(word || ""));
+        if (chars.length <= 2) return [chars.join("")];
+        if (chars.length === 3) return [chars.slice(0, 1).join(""), chars.slice(1).join("")];
+        const half = Math.ceil(chars.length / 2);
+        return [chars.slice(0, half).join(""), chars.slice(half).join("")];
+      }
+
+      function renderNext() {
+        const canvas = app.ui.nextCanvas;
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width / (window.devicePixelRatio || 1);
+        const height = canvas.height / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, width, height);
+        roundRect(ctx, 8, 8, width - 16, height - 16, 24);
+        const bg = ctx.createLinearGradient(0, 0, 0, height);
+        bg.addColorStop(0, "rgba(255,255,255,0.7)");
+        bg.addColorStop(1, "rgba(255,255,255,0.3)");
+        ctx.fillStyle = bg;
+        ctx.fill();
+
+        if (!app.game || !app.game.nextPiece) return;
+        const matrix = app.game.nextPiece.matrix;
+        const cols = matrix[0].length;
+        const rows = matrix.length;
+        const cell = Math.min((width - 40) / cols, (height - 40) / rows);
+        const startX = (width - cols * cell) / 2;
+        const startY = (height - rows * cell) / 2;
+        matrix.forEach((row, y) => {
+          row.forEach((value, x) => {
+            if (!value) return;
+            const palette = getPiecePalette(app.game.nextPiece.type);
+            drawMahjongCell(ctx, startX + x * cell, startY + y * cell, cell, {
+              type: app.game.nextPiece.type,
+              word: app.game.nextPiece.words[value],
+              color: palette.base,
+              edge: palette.edge,
+              text: palette.text
+            }, false);
+          });
+        });
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const value = hex.replace("#", "");
+        const bigint = parseInt(value.length === 3 ? value.split("").map((c) => c + c).join("") : value, 16);
+        const r = (bigint >> 16) & 255;
+        const g = (bigint >> 8) & 255;
+        const b = bigint & 255;
+        return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+      }
+
+      function lighten(hex, amount) {
+        return shiftColor(hex, amount);
+      }
+
+      function darken(hex, amount) {
+        return shiftColor(hex, -amount);
+      }
+
+      function shiftColor(hex, amount) {
+        const value = hex.replace("#", "");
+        const normalized = value.length === 3 ? value.split("").map((c) => c + c).join("") : value;
+        const num = parseInt(normalized, 16);
+        const r = Math.max(0, Math.min(255, (num >> 16) + amount));
+        const g = Math.max(0, Math.min(255, ((num >> 8) & 0x00ff) + amount));
+        const b = Math.max(0, Math.min(255, (num & 0x0000ff) + amount));
+        return "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("");
+      }
+
+      function maybeShowTouchGuide() {
+        const isTouch = matchMedia("(pointer: coarse)").matches || window.innerWidth < 920;
+        const show = isTouch && app.settings.showTouchGuide && !app.flags.touchTipSeen;
+        app.ui.touchGuideInline.classList.toggle("hidden", !show);
+        if (show) {
+          app.flags.touchTipSeen = true;
+          saveFlags();
+        }
+      }
+
+      function isGameActive() {
+        return !!(app.game && !app.game.paused && !app.game.over && app.screen === "game");
+      }
+
+      function updateMusicState() {
+        if (!app.audioUnlocked || !AudioSystem.ctx) return;
+        const shouldPlay = app.settings.music && (app.screen === "menu" || app.screen === "game" || app.screen === "settings" || app.screen === "records");
+        if (shouldPlay && !app.musicTimer) {
+          AudioSystem.ctx.resume().catch(() => {});
+          app.musicTimer = setInterval(() => AudioSystem.musicTick(), 470);
+        }
+        if (!shouldPlay && app.musicTimer) {
+          clearInterval(app.musicTimer);
+          app.musicTimer = null;
+        }
+      }
+
+      function burstButton(button) {
+        if (!button) return;
+        button.classList.remove("tap-burst");
+        void button.offsetWidth;
+        button.classList.add("tap-burst");
+        setTimeout(() => button.classList.remove("tap-burst"), 320);
+      }
+
+      function bindTouchControls() {
+        const supportsPointer = "PointerEvent" in window;
+        app.ui.touchControls.querySelectorAll(".touch-btn").forEach((btn) => {
+          const action = btn.dataset.action;
+          btn.__active = false;
+
+          const start = (event) => {
+            if (btn.__active) return;
+            event.preventDefault();
+            btn.__active = true;
+            unlockAudio();
+            btn.classList.add("pressed");
+            burstButton(btn);
+            handleTouchAction(action, true);
+            if (action === "left" || action === "right" || action === "softDrop") {
+              app.holdIntervals[action] = setInterval(() => handleTouchAction(action, false), action === "softDrop" ? 60 : 110);
+            }
+          };
+
+          const end = () => {
+            btn.__active = false;
+            btn.classList.remove("pressed");
+            if (app.holdIntervals[action]) {
+              clearInterval(app.holdIntervals[action]);
+              delete app.holdIntervals[action];
+            }
+          };
+
+          if (supportsPointer) {
+            btn.addEventListener("pointerdown", start, { passive: false });
+            btn.addEventListener("pointerup", end);
+            btn.addEventListener("pointercancel", end);
+            btn.addEventListener("pointerleave", end);
+          } else {
+            btn.addEventListener("touchstart", start, { passive: false });
+            btn.addEventListener("touchend", end, { passive: false });
+            btn.addEventListener("touchcancel", end, { passive: false });
+            btn.addEventListener("mousedown", start);
+            btn.addEventListener("mouseup", end);
+            btn.addEventListener("mouseleave", end);
+          }
+        });
+
+        document.addEventListener("pointerup", releaseAllTouchButtons);
+        document.addEventListener("pointercancel", releaseAllTouchButtons);
+        document.addEventListener("touchend", releaseAllTouchButtons, { passive: true });
+        document.addEventListener("touchcancel", releaseAllTouchButtons, { passive: true });
+      }
+
+      function bindBoardGestures() {
+        const canvas = app.ui.boardCanvas;
+        const threshold = 28;
+
+        const canUseGesture = () => (
+          app.screen === "game" &&
+          app.game &&
+          !app.game.paused &&
+          !app.game.over &&
+          !app.ui.overlay.classList.contains("show")
+        );
+
+        const startGesture = (x, y, event) => {
+          if (!canUseGesture()) return;
+          unlockAudio();
+          app.gesture = { x, y, startAt: Date.now() };
+          if (event) event.preventDefault();
+        };
+
+        const moveGesture = (event) => {
+          if (!app.gesture) return;
+          event.preventDefault();
+        };
+
+        const endGesture = (x, y) => {
+          if (!app.gesture) return;
+          const dx = x - app.gesture.x;
+          const dy = y - app.gesture.y;
+          const absX = Math.abs(dx);
+          const absY = Math.abs(dy);
+          app.gesture = null;
+
+          if (Math.max(absX, absY) < threshold) return;
+
+          if (absX > absY) {
+            const steps = Math.max(1, Math.min(3, Math.round(absX / 52)));
+            for (let i = 0; i < steps; i++) {
+              movePiece(dx > 0 ? 1 : -1, 0);
+            }
+          } else if (dy < -threshold) {
+            rotatePiece();
+          } else if (dy > threshold) {
+            hardDrop();
+          }
+          renderAll();
+        };
+
+        if ("PointerEvent" in window) {
+          canvas.addEventListener("pointerdown", (event) => {
+            if (event.pointerType !== "touch") return;
+            startGesture(event.clientX, event.clientY, event);
+          }, { passive: false });
+          canvas.addEventListener("pointermove", moveGesture, { passive: false });
+          canvas.addEventListener("pointerup", (event) => {
+            if (event.pointerType !== "touch") return;
+            endGesture(event.clientX, event.clientY);
+          });
+          canvas.addEventListener("pointercancel", () => {
+            app.gesture = null;
+          });
+        } else {
+          canvas.addEventListener("touchstart", (event) => {
+            if (!event.touches.length) return;
+            const touch = event.touches[0];
+            startGesture(touch.clientX, touch.clientY, event);
+          }, { passive: false });
+
+          canvas.addEventListener("touchmove", moveGesture, { passive: false });
+          canvas.addEventListener("touchend", (event) => {
+            const touch = event.changedTouches && event.changedTouches[0];
+            if (!touch) {
+              app.gesture = null;
+              return;
+            }
+            endGesture(touch.clientX, touch.clientY);
+          }, { passive: false });
+          canvas.addEventListener("touchcancel", () => {
+            app.gesture = null;
+          });
+        }
+      }
+
+      function releaseAllTouchButtons() {
+        Object.keys(app.holdIntervals).forEach((key) => {
+          clearInterval(app.holdIntervals[key]);
+          delete app.holdIntervals[key];
+        });
+        app.ui.touchControls.querySelectorAll(".touch-btn").forEach((btn) => {
+          btn.__active = false;
+          btn.classList.remove("pressed");
+        });
+      }
+
+      function handleTouchAction(action, firstPress) {
+        if (!app.game && action !== "pause") return;
+        switch (action) {
+          case "left":
+            movePiece(-1, 0);
+            break;
+          case "right":
+            movePiece(1, 0);
+            break;
+          case "rotate":
+            if (firstPress) rotatePiece();
+            break;
+          case "hardDrop":
+            if (firstPress) hardDrop();
+            break;
+          case "softDrop":
+            movePiece(0, 1, true);
+            break;
+          case "pause":
+            if (firstPress) togglePause();
+            break;
+        }
+        renderAll();
+      }
+
+      function togglePause() {
+        if (!app.game || app.game.over) return;
+        if (app.game.paused) {
+          resumeGame();
+        } else {
+          pauseGame(true);
+        }
+      }
+
+      function bindKeyboard() {
+        const pressed = {};
+        window.addEventListener("keydown", (event) => {
+          unlockAudio();
+          if (event.repeat && ["ArrowUp", " ", "Enter", "Shift", "KeyP", "Escape"].includes(event.key)) return;
+          if (app.screen === "guide") return;
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            movePiece(-1, 0);
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            movePiece(1, 0);
+          } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            movePiece(0, 1, true);
+          } else if (event.key === "ArrowUp" || event.key === " ") {
+            event.preventDefault();
+            rotatePiece();
+          } else if (event.key === "Enter" || event.key === "Shift") {
+            event.preventDefault();
+            hardDrop();
+          } else if (event.key.toLowerCase() === "p" || event.key === "Escape") {
+            event.preventDefault();
+            togglePause();
+          }
+          pressed[event.key] = true;
+          renderAll();
+        });
+
+        window.addEventListener("keyup", (event) => {
+          delete pressed[event.key];
+        });
+      }
+
+      function unlockAudio() {
+        AudioSystem.unlock();
+      }
+
+      function attachGlobalButtons() {
+        app.ui.btnStart.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          if (hasValidSave()) {
+            showConfirm({
+              title: "开始新游戏？",
+              text: "这样会结束当前未完成存档，并开启一局新的怪兽冒险。",
+              actions: [
+                { label: "继续旧存档", className: "ghost" },
+                { label: "开始新的一局", className: "primary", onClick: () => {
+                  if (hasValidSave()) {
+                    const save = loadRawSave();
+                    if (save && save.game) {
+                      const tempGame = {
+                        score: save.game.score || 0,
+                        lines: save.game.lines || 0,
+                        level: save.game.level || 1,
+                        startTimestamp: Date.now() - ((save.game.elapsedBeforePause || 0) * 1000),
+                        pausedTotalMs: 0,
+                        paused: true,
+                        recorded: false
+                      };
+                      app.game = tempGame;
+                      finalizeGameRecord("restart");
+                      app.game = null;
+                    }
+                  }
+                  clearSaveGame();
+                  createNewGame();
+                }}
+              ]
+            });
+            return;
+          }
+          createNewGame();
+        });
+
+        app.ui.btnContinue.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          if (!restoreSavedGame()) {
+            showToast("暂无可继续的进度");
+            updateContinueButton();
+          }
+        });
+
+        app.ui.btnSettings.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          navigateTo("settings");
+        });
+
+        app.ui.btnRecords.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          renderRecords();
+          navigateTo("records");
+        });
+
+        app.ui.btnExit.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          showConfirm({
+            title: "退出提示",
+            text: hasValidSave()
+              ? "浏览器里无法像 App 一样真正关闭页面。你可以直接关闭标签页，当前未完成进度会保存在本地。"
+              : "浏览器里无法真正退出页面，想离开时直接关闭标签页就好。",
+            actions: [
+              { label: "知道啦", className: "ghost" },
+              hasValidSave() ? { label: "清除未完成存档", className: "danger", onClick: () => {
+                clearSaveGame();
+                showToast("未完成存档已清除");
+              }} : { label: "回主菜单", className: "primary", onClick: () => navigateTo("menu", { reset: true }) }
+            ]
+          });
+        });
+
+        app.ui.btnSettingsBack.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          goBackLayer();
+        });
+
+        app.ui.btnRecordsBack.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          goBackLayer();
+        });
+
+        app.ui.btnOpenGuide.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          openGuide();
+        });
+
+        app.ui.btnClearRecords.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          showConfirm({
+            title: "确认清空记录？",
+            text: "历史最高分、最近 10 局和所有统计都会被清掉，这个动作无法撤销。",
+            actions: [
+              { label: "我再想想", className: "ghost" },
+              { label: "确认清空", className: "danger", onClick: () => {
+                app.stats = structuredCloneSafe(DEFAULT_STATS);
+                saveStats();
+                renderRecords();
+                showToast("记录已经清空");
+              }}
+            ]
+          });
+        });
+
+        app.ui.btnPauseTop.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          togglePause();
+        });
+
+        app.ui.btnResume.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          resumeGame();
+        });
+
+        app.ui.btnRestartFromPause.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          showConfirm({
+            title: "重新开始？",
+            text: "当前这一局会被记录并结束，然后立刻开启新的一局。",
+            actions: [
+              { label: "继续这局", className: "ghost" },
+              { label: "重新开始", className: "primary", onClick: restartGame }
+            ]
+          });
+        });
+
+        app.ui.btnBackToMenu.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          showConfirm({
+            title: "返回主菜单？",
+            text: "这会结束当前对局并写入游戏记录，之后将无法继续这局。",
+            actions: [
+              { label: "继续对局", className: "ghost" },
+              { label: "返回主菜单", className: "danger", onClick: () => quitCurrentGame("quit") }
+            ]
+          });
+        });
+
+        app.ui.btnPlayAgain.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          closeOverlay();
+          createNewGame();
+        });
+
+        app.ui.btnGameOverMenu.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          app.game = null;
+          closeOverlay();
+          navigateTo("menu", { reset: true });
+        });
+
+        app.ui.btnGuideLater.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          closeGuide(false);
+        });
+
+        app.ui.btnGuideStart.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          closeGuide(true);
+          if (app.screen !== "game") {
+            createNewGame();
+          }
+        });
+
+        app.ui.btnGlobalBack.addEventListener("click", () => {
+          unlockAudio();
+          AudioSystem.click();
+          goBackLayer();
+        });
+
+        app.ui.btnModeToggleNav.addEventListener("click", toggleDarkMode);
+        app.ui.btnModeToggleMenu.addEventListener("click", toggleDarkMode);
+      }
+
+      function openGuide() {
+        app.ui.guideNoMore.checked = !!app.flags.guideSkip;
+        openModal("guide");
+      }
+
+      function closeGuide(startGameAfter) {
+        app.flags.guideSeen = true;
+        app.flags.guideSkip = app.ui.guideNoMore.checked;
+        saveFlags();
+        closeOverlay();
+        if (startGameAfter && app.screen !== "game") {
+          createNewGame();
+        }
+      }
+
+      function initUIRefs() {
+        app.ui = {
+          appShell: document.querySelector(".app-shell"),
+          screenMenu: byId("screen-menu"),
+          screenSettings: byId("screen-settings"),
+          screenRecords: byId("screen-records"),
+          screenGame: byId("screen-game"),
+          screenNav: byId("screenNav"),
+          navTitle: byId("navTitle"),
+          navSubtitle: byId("navSubtitle"),
+          navBadge: byId("navBadge"),
+          btnModeToggleNav: byId("btnModeToggleNav"),
+          btnModeToggleMenu: byId("btnModeToggleMenu"),
+          btnGlobalBack: byId("btnGlobalBack"),
+          btnStart: byId("btnStart"),
+          btnContinue: byId("btnContinue"),
+          btnSettings: byId("btnSettings"),
+          btnRecords: byId("btnRecords"),
+          btnExit: byId("btnExit"),
+          btnSettingsBack: byId("btnSettingsBack"),
+          btnRecordsBack: byId("btnRecordsBack"),
+          btnOpenGuide: byId("btnOpenGuide"),
+          btnClearRecords: byId("btnClearRecords"),
+          btnPauseTop: byId("btnPauseTop"),
+          btnResume: byId("btnResume"),
+          btnRestartFromPause: byId("btnRestartFromPause"),
+          btnBackToMenu: byId("btnBackToMenu"),
+          btnPlayAgain: byId("btnPlayAgain"),
+          btnGameOverMenu: byId("btnGameOverMenu"),
+          btnGuideLater: byId("btnGuideLater"),
+          btnGuideStart: byId("btnGuideStart"),
+          continueHint: byId("continueHint"),
+          menuThemeName: byId("menuThemeName"),
+          menuHighScore: byId("menuHighScore"),
+          menuTotalGames: byId("menuTotalGames"),
+          menuLastPlayed: byId("menuLastPlayed"),
+          menuSaveState: byId("menuSaveState"),
+          menuDifficultyPill: byId("menuDifficultyPill"),
+          difficultyLabel: byId("difficultyLabel"),
+          themeLabel: byId("themeLabel"),
+          settingsList: byId("settingsList"),
+          recordsGrid: byId("recordsGrid"),
+          recordList: byId("recordList"),
+          boardShell: document.querySelector(".board-shell"),
+          boardCanvas: byId("boardCanvas"),
+          nextCanvas: byId("nextCanvas"),
+          scoreValue: byId("scoreValue"),
+          levelValue: byId("levelValue"),
+          linesValue: byId("linesValue"),
+          timeValue: byId("timeValue"),
+          floatingBanner: byId("floatingBanner"),
+          comboPop: byId("comboPop"),
+          monsterStatusTitle: byId("monsterStatusTitle"),
+          monsterStatusText: byId("monsterStatusText"),
+          hudFeedText: byId("hudFeedText"),
+          hudFeedBadge: byId("hudFeedBadge"),
+          overlay: byId("overlay"),
+          guideModal: byId("guideModal"),
+          pauseModal: byId("pauseModal"),
+          gameOverModal: byId("gameOverModal"),
+          confirmModal: byId("confirmModal"),
+          confirmTitle: byId("confirmTitle"),
+          confirmText: byId("confirmText"),
+          confirmActions: byId("confirmActions"),
+          touchControls: byId("touchControls"),
+          touchGuideInline: byId("touchGuideInline"),
+          toastStack: byId("toastStack"),
+          guideNoMore: byId("guideNoMore"),
+          endScore: byId("endScore"),
+          endLines: byId("endLines"),
+          endLevel: byId("endLevel"),
+          endRecordFlag: byId("endRecordFlag"),
+          gameOverText: byId("gameOverText")
+        };
+      }
+
+      function onVisibilityChange() {
+        if (document.hidden && app.game && !app.game.paused && !app.game.over) {
+          pauseGame(false);
+          saveGameState();
+          showBanner("已自动暂停");
+        } else if (!document.hidden && app.game && app.game.paused && !app.game.over && app.screen === "game" && !app.ui.overlay.classList.contains("show")) {
+          openModal("pause");
+        }
+      }
+
+      function gameLoop(timestamp) {
+        const delta = app.lastFrame ? timestamp - app.lastFrame : 16;
+        app.lastFrame = timestamp;
+        tickGame(delta);
+        if (app.screen === "game") {
+          renderAll();
+        } else if (app.screen === "menu" || app.screen === "records" || app.screen === "settings") {
+          updateHud();
+        }
+        app.frameReq = requestAnimationFrame(gameLoop);
+      }
+
+      function init() {
+        initUIRefs();
+        AudioSystem.init();
+        applySettingsToUI();
+        renderRecords();
+        updateContinueButton();
+        attachGlobalButtons();
+        document.querySelectorAll(".action-card").forEach((card) => {
+          card.addEventListener("pointerdown", () => burstButton(card));
+          card.addEventListener("touchstart", () => burstButton(card), { passive: true });
+        });
+        bindTouchControls();
+        bindBoardGestures();
+        bindKeyboard();
+        navigateTo("menu", { reset: true });
+        renderAll();
+
+        window.addEventListener("resize", renderAll);
+        window.addEventListener("beforeunload", () => {
+          if (app.game && !app.game.over && !app.game.recorded) {
+            saveGameState();
+          }
+        });
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        document.addEventListener("pointerdown", unlockAudio, { passive: true });
+        document.addEventListener("touchstart", unlockAudio, { passive: true });
+        document.addEventListener("click", unlockAudio, { passive: true });
+        document.addEventListener("keydown", unlockAudio);
+        updateMusicState();
+
+        if (!app.flags.guideSeen && !app.flags.guideSkip) {
+          openGuide();
+        }
+
+        app.frameReq = requestAnimationFrame(gameLoop);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
